@@ -53,6 +53,7 @@
     let gifImgEl = null;
 
     cardEl.addEventListener("mouseenter", () => {
+      mediaBox.classList.remove("is-preview-error");
       mediaBox.classList.add("is-hovering");
       if (project.kind === "gif") {
         if (!gifImgEl) {
@@ -64,6 +65,9 @@
             if (mediaBox.classList.contains("is-hovering")) {
               mediaBox.classList.add("is-preview-playing");
             }
+          });
+          gifImgEl.addEventListener("error", () => {
+            mediaBox.classList.add("is-preview-error");
           });
           gifImgEl.src = project.gifUrl;
           mediaBox.appendChild(gifImgEl);
@@ -89,17 +93,21 @@
         });
         videoEl.addEventListener("error", () => {
           mediaBox.classList.remove("is-preview-playing");
+          mediaBox.classList.add("is-preview-error");
         });
         mediaBox.appendChild(videoEl);
       }
 
-      videoEl.currentTime = 0;
+      if (videoEl.readyState >= 3) {
+        videoEl.currentTime = 0;
+        mediaBox.classList.add("is-preview-playing");
+      }
       const p = videoEl.play();
       if (p && typeof p.catch === "function") p.catch(() => {});
     });
 
     cardEl.addEventListener("mouseleave", () => {
-      mediaBox.classList.remove("is-hovering", "is-preview-playing");
+      mediaBox.classList.remove("is-hovering", "is-preview-playing", "is-preview-error");
       if (videoEl) {
         videoEl.pause();
       }
