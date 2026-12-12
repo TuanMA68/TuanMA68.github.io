@@ -24,10 +24,15 @@
 <body class="project-page">
   <!-- Sticky Editorial Header (ravie.co/spotify style) -->
   <header class="site-header nav-solid is-sticky" id="site-header">
-    <a href="index.html" class="brand-link" aria-label="Tuan MA Home">
-      <img src="assets/avt.png" alt="Tuan MA" class="brand-avatar" />
-      <span>TUAN MA</span>
-    </a>
+    <div class="brand-group">
+      <a href="index.html" class="brand-avatar-link" aria-label="Tuan MA Home">
+        <img src="assets/avt.png" alt="Tuan MA" class="brand-avatar" />
+      </a>
+      <div class="brand-stack">
+        <a href="index.html" class="brand-name">TUAN MA</a>
+        <button type="button" class="brand-cv-btn" id="open-cv-btn">My CV</button>
+      </div>
+    </div>
 
     <nav aria-label="Primary navigation">
       <ul class="nav-links" id="desktop-nav">
@@ -214,6 +219,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/drive-loader.js"></script>
+  <script src="js/cv-modal.js"></script>
   <script src="js/project-page.js"></script>
 </body>
 </html>

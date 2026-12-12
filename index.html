@@ -24,10 +24,15 @@
 <body>
   <!-- Fixed Editorial Header -->
   <header class="site-header" id="site-header">
-    <a href="#top" class="brand-link" aria-label="Tuan MA Home">
-      <img src="assets/avt.png" alt="Tuan MA" class="brand-avatar" />
-      <span id="brand-name">TUAN MA</span>
-    </a>
+    <div class="brand-group">
+      <a href="#top" class="brand-avatar-link" aria-label="Tuan MA Home">
+        <img src="assets/avt.png" alt="Tuan MA" class="brand-avatar" />
+      </a>
+      <div class="brand-stack">
+        <a href="#top" class="brand-name" id="brand-name">TUAN MA</a>
+        <button type="button" class="brand-cv-btn" id="open-cv-btn">My CV</button>
+      </div>
+    </div>
 
     <nav aria-label="Primary navigation">
       <ul class="nav-links" id="desktop-nav">
@@ -493,6 +498,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/drive-loader.js"></script>
+  <script src="js/cv-modal.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

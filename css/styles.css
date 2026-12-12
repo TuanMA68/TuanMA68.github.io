@@ -237,15 +237,51 @@ button {
   border-bottom: 1px solid var(--border);
 }
 
-.brand-link {
+.brand-group {
   display: inline-flex;
   align-items: center;
   gap: 16px;
+}
+
+.brand-avatar-link {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.brand-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.brand-name {
   font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1;
+  line-height: 0.95;
   text-transform: uppercase;
+  transition: opacity 0.18s ease;
+}
+
+.brand-name:hover {
+  opacity: 0.82;
+}
+
+.brand-cv-btn {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  color: var(--muted);
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(154, 154, 160, 0.45);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.brand-cv-btn:hover {
+  color: var(--fg);
+  border-bottom-color: var(--fg);
 }
 
 .brand-avatar {
@@ -260,7 +296,7 @@ button {
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.brand-link:hover .brand-avatar {
+.brand-avatar-link:hover .brand-avatar {
   border-color: rgba(255, 255, 255, 0.65);
   transform: scale(1.04);
 }
@@ -1441,4 +1477,156 @@ button {
     padding-bottom: 64px;
   }
 }
+
+/* ==========================================================================
+   My CV PDF Viewer Modal & EN / VI Toggle Switch
+   ========================================================================== */
+.cv-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background-color: rgba(11, 11, 12, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px var(--page-x);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.cv-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cv-modal-shell {
+  width: 100%;
+  max-width: 1080px;
+  height: min(92vh, 960px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cv-modal-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.cv-modal-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cv-modal-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Tactile Pill Toggle Switch (EN / VI) */
+.cv-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+}
+
+.cv-lang-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  transition: color 0.18s ease;
+}
+
+.cv-lang-label.is-active {
+  color: var(--fg);
+}
+
+.cv-toggle-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: #2f3136;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background-color 0.2s ease;
+  padding: 0;
+}
+
+.cv-toggle-track.is-vi {
+  background-color: #3f4249;
+}
+
+.cv-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: var(--fg);
+  transition: transform 0.22s var(--ease-out-expo);
+}
+
+.cv-toggle-track.is-vi .cv-toggle-thumb {
+  transform: translateX(20px);
+}
+
+.cv-download-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--fg);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.cv-download-btn:hover {
+  background-color: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+.cv-modal-stage {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.cv-pdf-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .cv-modal {
+    padding: 14px 14px;
+  }
+
+  .cv-modal-shell {
+    height: 94vh;
+  }
+
+  .cv-download-btn {
+    display: none;
+  }
+}
+
 

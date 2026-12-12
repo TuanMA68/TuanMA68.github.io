@@ -33,6 +33,21 @@ window.PORTFOLIO_CONFIG = {
   // Optional: Google Drive API v3 key
   driveApiKey: "",
 
+  // CV PDFs inside Google Drive folder "CV" (default: English _EN)
+  cv: {
+    folderId: "1w8lGZnXt5EPYpTVEWzZBByXM8g47FQ2v",
+    en: {
+      id: "1A3aBus9wYK64k6uUcy-MbNa2mg_Ij98y",
+      name: "CV_MaAnhTuan_EN.pdf",
+      label: "English"
+    },
+    vi: {
+      id: "1FqkNoFNkScGq_NgOYZgkiPtpvyoS3LsQ",
+      name: "CV_MaAnhTuan_VN.pdf",
+      label: "Tiếng Việt"
+    }
+  },
+
   // Default 3 Hero Reels (auto-overridden whenever you replace the direct video
   // inside Animation/, Motion/, or Tools/ on Google Drive)
   heroReels: [
