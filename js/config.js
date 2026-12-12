@@ -1,15 +1,16 @@
 /**
  * Portfolio Configuration
  *
- * NAMING CONVENTION FOR GOOGLE DRIVE:
- *   Folder Name  -> Client Name (e.g. "Wolfoo_game", "Techcombank_Animation")
- *   File Name    -> "Project Name\Project Description.mp4"
- *                   (Both "\" and "/" are supported as separators.)
- *
- * LIVE SYNC (OPTIONAL):
- *   If you add a Google Cloud Drive API v3 key below (restricted to your
- *   GitHub Pages domain), the website will fetch newly uploaded folders and
- *   videos live from Google Drive. Otherwise, it uses data/projects.json.
+ * DRIVE STRUCTURE:
+ *   Root Portfolio/
+ *   ├── Animation/
+ *   │   ├── Reel\animation.mp4       -> Autoplays in Hero (Left)
+ *   │   └── <Client Folder>/
+ *   │       └── <Project Name>\<Project Description>.mp4
+ *   └── Motion_VFX/
+ *       ├── Reel\motion.mp4          -> Autoplays in Hero (Right)
+ *       └── <Client Folder>/
+ *           └── <Project Name>\<Project Description>.mp4
  */
 window.PORTFOLIO_CONFIG = {
   brandName: "TUAN MA",
@@ -18,18 +19,33 @@ window.PORTFOLIO_CONFIG = {
   githubUrl: "https://github.com/TuanMA68",
   location: "Vietnam",
 
-  // Google Drive Portfolio root folder
-  driveFolderId: "1C_W38FLM1mhPtvthJ7Z8APwktRCrh8Fs",
-  driveFolderUrl: "https://drive.google.com/drive/folders/1C_W38FLM1mhPtvthJ7Z8APwktRCrh8Fs",
+  // Root Google Drive folder containing Animation/ and Motion_VFX/
+  driveFolderId: "1If3FrrYsSSnuJA1UZ4C0iJ1W3CzapoIA",
+  driveFolderUrl: "https://drive.google.com/drive/folders/1If3FrrYsSSnuJA1UZ4C0iJ1W3CzapoIA",
 
   // Optional: Add a Google Drive API v3 key to auto-sync live from Drive
   driveApiKey: "",
 
-  // Featured hero showreel video (Drive file ID)
-  heroReel: {
-    fileId: "1zVLV3Ayo1f0Ya-HKBavZoOsUIDg-nBNU",
-    title: "Showreel — VFX & Game Motion",
-    client: "WallPaper",
-    mimeType: "video/mp4"
-  }
+  // Dual autoplaying Hero Reels (web-optimized local MP4s for instant browser autoplay,
+  // linked to full-res Google Drive originals when clicked)
+  heroReels: [
+    {
+      key: "animation",
+      indexLabel: "01",
+      title: "Animation Reel",
+      subtitle: "2D · 3D · Character & Game Animation",
+      category: "Animation",
+      fileId: "1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ",
+      localSrc: "assets/reels/animation-reel.mp4"
+    },
+    {
+      key: "motion",
+      indexLabel: "02",
+      title: "Motion & VFX Reel",
+      subtitle: "Game Trailers · Key Art · Visual Effects",
+      category: "Motion & VFX",
+      fileId: "1vZhruQvUV67Q-n-ewTtCrBf_FryWOZBm",
+      localSrc: "assets/reels/motion-reel.mp4"
+    }
+  ]
 };

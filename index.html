@@ -64,44 +64,75 @@
   </div>
 
   <main id="top">
-    <!-- Hero Full-Bleed Reel + Statement -->
-    <section class="hero-section" aria-label="Showreel">
+    <!-- Hero Full-Bleed Dual Autoplay Reels + Statement -->
+    <section class="hero-section" aria-label="Showreels">
       <div class="hero-reel" id="hero-reel">
-        <img
-          id="hero-poster"
-          class="hero-poster"
-          src="https://drive.google.com/thumbnail?id=1zVLV3Ayo1f0Ya-HKBavZoOsUIDg-nBNU&sz=w1600"
-          alt="Showreel preview frame"
-        />
-        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-dual-grid" id="hero-dual-grid">
+          <!-- Left: Animation Reel (autoplays muted & looped) -->
+          <div
+            class="hero-reel-panel"
+            role="button"
+            tabindex="0"
+            data-reel-index="0"
+            aria-label="Watch Animation Reel with sound"
+          >
+            <span class="hero-panel-bar" aria-hidden="true"></span>
+            <video
+              class="hero-reel-video"
+              src="assets/reels/animation-reel.mp4"
+              poster="https://drive.google.com/thumbnail?id=1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ&sz=w1600"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+            ></video>
+            <div class="hero-scrim" aria-hidden="true"></div>
+            <div class="hero-panel-meta">
+              <span class="hero-panel-kicker">01 / Animation</span>
+              <span class="hero-panel-title">Animation Reel</span>
+              <span class="hero-panel-action">Click to watch full screen with sound ↗</span>
+            </div>
+          </div>
 
-        <button
-          type="button"
-          class="hero-center-trigger"
-          id="hero-play-trigger"
-          aria-label="Play showreel video"
-        >
-          <span class="hero-play-circle">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <polygon points="8,5 20,12 8,19" />
-            </svg>
-          </span>
-          <span class="hero-play-label">Play Showreel</span>
-        </button>
-
-        <div class="hero-iframe-wrap" id="hero-iframe-wrap"></div>
-
-        <span class="hero-meta-tag" id="hero-meta-tag">Showreel · VFX &amp; Game Motion</span>
+          <!-- Right: Motion & VFX Reel (autoplays muted & looped) -->
+          <div
+            class="hero-reel-panel"
+            role="button"
+            tabindex="0"
+            data-reel-index="1"
+            aria-label="Watch Motion & VFX Reel with sound"
+          >
+            <span class="hero-panel-bar" aria-hidden="true"></span>
+            <video
+              class="hero-reel-video"
+              src="assets/reels/motion-reel.mp4"
+              poster="https://drive.google.com/thumbnail?id=1vZhruQvUV67Q-n-ewTtCrBf_FryWOZBm&sz=w1600"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+            ></video>
+            <div class="hero-scrim" aria-hidden="true"></div>
+            <div class="hero-panel-meta">
+              <span class="hero-panel-kicker">02 / Motion &amp; VFX</span>
+              <span class="hero-panel-title">Motion &amp; VFX Reel</span>
+              <span class="hero-panel-action">Click to watch full screen with sound ↗</span>
+            </div>
+          </div>
+        </div>
 
         <button
           type="button"
           class="hero-corner-btn"
           id="hero-toggle-btn"
-          aria-label="Toggle showreel playback"
-          title="Play / Stop reel"
+          aria-label="Pause or play showreels"
+          title="Pause / Play reels"
         >
           <svg id="hero-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <polygon points="7,5 20,12 7,19" />
+            <rect x="6" y="5" width="4" height="14" />
+            <rect x="14" y="5" width="4" height="14" />
           </svg>
         </button>
       </div>
@@ -127,7 +158,12 @@
     <!-- Selected Work Section -->
     <section class="work-section page-x" id="work" aria-labelledby="work-heading">
       <div class="work-header">
-        <span class="text-caption text-muted" id="work-heading">Selected work</span>
+        <div class="work-header-top">
+          <span class="text-caption text-muted" id="work-heading">Selected work</span>
+          <div class="category-bar" id="category-filters" role="tablist" aria-label="Filter by discipline">
+            <!-- All | Animation | Motion & VFX -->
+          </div>
+        </div>
         <div class="filter-bar" id="client-filters" role="tablist" aria-label="Filter projects by client">
           <!-- Populated dynamically from Drive folder names -->
         </div>

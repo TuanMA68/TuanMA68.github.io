@@ -4,21 +4,24 @@
   const state = {
     allProjects: [],
     filteredProjects: [],
+    activeCategory: "All",
     activeClient: "All",
     showAllInAllTab: false,
+    lightboxItems: [],
     lightboxIndex: -1,
-    heroPlaying: false
+    heroPaused: false
   };
 
   // DOM refs
   const header = document.getElementById("site-header");
   const heroReel = document.getElementById("hero-reel");
-  const heroPlayTrigger = document.getElementById("hero-play-trigger");
   const heroToggleBtn = document.getElementById("hero-toggle-btn");
   const heroToggleIcon = document.getElementById("hero-toggle-icon");
-  const heroIframeWrap = document.getElementById("hero-iframe-wrap");
+  const heroVideos = Array.from(document.querySelectorAll(".hero-reel-video"));
+  const heroPanels = Array.from(document.querySelectorAll(".hero-reel-panel"));
   const marqueeEl = document.getElementById("client-marquee");
-  const filtersEl = document.getElementById("client-filters");
+  const categoryFiltersEl = document.getElementById("category-filters");
+  const clientFiltersEl = document.getElementById("client-filters");
   const gridEl = document.getElementById("work-grid");
   const toggleAllBtn = document.getElementById("toggle-all-btn");
   const statProjects = document.getElementById("stat-projects");
@@ -39,6 +42,13 @@
   const lightboxNext = document.getElementById("lightbox-next");
 
   document.getElementById("current-year").textContent = new Date().getFullYear();
+
+  // Update Google Drive Archive links to new root folder
+  if (config.driveFolderUrl) {
+    document.querySelectorAll('a[href*="drive.google.com/drive/folders/"]').forEach((a) => {
+      a.href = config.driveFolderUrl;
+    });
+  }
 
   /* ------------------------------------------------------------------------
      1. Header Scroll State & Active Nav Highlight
@@ -101,28 +111,55 @@
   });
 
   /* ------------------------------------------------------------------------
-     3. Hero Showreel Inline Playback
+     3. Dual Hero Autoplay Reels & Lightbox Launch
      ------------------------------------------------------------------------ */
-  function setHeroPlaying(playing) {
-    state.heroPlaying = playing;
-    const fileId = config.heroReel && config.heroReel.fileId;
-    if (!fileId) return;
+  function ensureHeroAutoplay() {
+    heroVideos.forEach((video) => {
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    });
+  }
+  ensureHeroAutoplay();
 
-    if (playing) {
-      heroIframeWrap.innerHTML = `<iframe src="https://drive.google.com/file/d/${fileId}/preview" allow="autoplay; fullscreen" allowfullscreen title="Showreel video"></iframe>`;
-      heroIframeWrap.classList.add("is-playing");
-      heroPlayTrigger.style.display = "none";
-      heroToggleIcon.innerHTML = '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>';
-    } else {
-      heroIframeWrap.innerHTML = "";
-      heroIframeWrap.classList.remove("is-playing");
-      heroPlayTrigger.style.display = "flex";
-      heroToggleIcon.innerHTML = '<polygon points="7,5 20,12 7,19"/>';
-    }
+  function setHeroPaused(paused) {
+    state.heroPaused = paused;
+    heroVideos.forEach((v) => {
+      if (paused) v.pause();
+      else v.play().catch(() => {});
+    });
+    heroToggleIcon.innerHTML = paused
+      ? '<polygon points="7,5 20,12 7,19" />'
+      : '<rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" />';
   }
 
-  heroPlayTrigger.addEventListener("click", () => setHeroPlaying(true));
-  heroToggleBtn.addEventListener("click", () => setHeroPlaying(!state.heroPlaying));
+  if (heroToggleBtn) {
+    heroToggleBtn.addEventListener("click", () => setHeroPaused(!state.heroPaused));
+  }
+
+  const heroLightboxReels = (config.heroReels || []).map((r) => ({
+    id: r.fileId,
+    client: r.category,
+    projectName: r.title,
+    description: r.subtitle,
+    kind: "video",
+    previewUrl: `https://drive.google.com/file/d/${r.fileId}/preview`,
+    viewUrl: `https://drive.google.com/file/d/${r.fileId}/view`
+  }));
+
+  heroPanels.forEach((panel) => {
+    const idx = Number(panel.dataset.reelIndex || 0);
+    const openReel = () => openLightboxWithList(heroLightboxReels, idx);
+    panel.addEventListener("click", openReel);
+    panel.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openReel();
+      }
+    });
+  });
 
   /* ------------------------------------------------------------------------
      4. Scroll Reveal Observer
@@ -145,7 +182,7 @@
   observeReveals();
 
   /* ------------------------------------------------------------------------
-     5. Marquee & Filter Rendering
+     5. Marquee, Category Tabs & Client Filters
      ------------------------------------------------------------------------ */
   function getUniqueClients(projects) {
     const seen = new Set();
@@ -160,9 +197,9 @@
   }
 
   function renderMarquee(clients) {
-    const baseItems = clients.length > 0 ? clients : ["Game VFX", "Motion Design", "Game Animation"];
+    const baseItems = clients.length > 0 ? clients : ["Animation", "Motion & VFX"];
     const repeated = [];
-    while (repeated.length < 10) {
+    while (repeated.length < 12) {
       repeated.push(...baseItems);
     }
 
@@ -176,19 +213,47 @@
     `;
   }
 
-  function renderFilters(clients) {
+  function renderCategoryFilters() {
+    const categories = ["All", "Animation", "Motion & VFX"];
+    categoryFiltersEl.innerHTML = categories
+      .map((cat) => {
+        const active = cat === state.activeCategory ? "is-active" : "";
+        return `<button type="button" class="category-btn ${active}" role="tab" aria-selected="${cat === state.activeCategory}" data-category="${escapeAttr(cat)}">${escapeHtml(cat)}</button>`;
+      })
+      .join("");
+
+    categoryFiltersEl.querySelectorAll(".category-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeCategory = btn.dataset.category;
+        state.activeClient = "All";
+        renderCategoryFilters();
+        renderClientFilters();
+        renderWorkGrid();
+      });
+    });
+  }
+
+  function getCategoryScopedProjects() {
+    if (state.activeCategory === "All") return state.allProjects;
+    return state.allProjects.filter((p) => p.category === state.activeCategory);
+  }
+
+  function renderClientFilters() {
+    const scoped = getCategoryScopedProjects();
+    const clients = getUniqueClients(scoped);
     const tabs = ["All", ...clients];
-    filtersEl.innerHTML = tabs
+
+    clientFiltersEl.innerHTML = tabs
       .map((client) => {
         const active = client === state.activeClient ? "is-active" : "";
         return `<button type="button" class="filter-btn ${active}" role="tab" aria-selected="${client === state.activeClient}" data-client="${escapeAttr(client)}">${escapeHtml(client)}</button>`;
       })
       .join("");
 
-    filtersEl.querySelectorAll(".filter-btn").forEach((btn) => {
+    clientFiltersEl.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeClient = btn.dataset.client;
-        renderFilters(clients);
+        renderClientFilters();
         renderWorkGrid();
       });
     });
@@ -200,14 +265,29 @@
   const ROW_LEADS = ["wide", "even", "narrow"];
 
   function getVisibleProjects() {
-    if (state.activeClient !== "All") {
-      return state.allProjects.filter((p) => p.client === state.activeClient);
-    }
+    const scoped = getCategoryScopedProjects();
+    const list =
+      state.activeClient !== "All"
+        ? scoped.filter((p) => p.client === state.activeClient)
+        : scoped;
+
     if (state.showAllInAllTab) {
-      return state.allProjects;
+      return list;
     }
-    const featured = state.allProjects.filter((p) => p.featured);
-    return featured.length > 0 ? featured : state.allProjects.slice(0, 8);
+
+    if (state.activeCategory === "All" && state.activeClient === "All") {
+      const featured = list.filter((p) => p.featured);
+      return featured.length > 0 ? featured : list.slice(0, 12);
+    }
+
+    return list.slice(0, 12);
+  }
+
+  function getTotalScopedCount() {
+    const scoped = getCategoryScopedProjects();
+    return state.activeClient !== "All"
+      ? scoped.filter((p) => p.client === state.activeClient).length
+      : scoped.length;
   }
 
   function createCardElement(project, index) {
@@ -219,7 +299,7 @@
 
     const mediaSrc = project.kind === "gif" ? project.gifUrl : project.thumbnailUrl;
     const isGifClass = project.kind === "gif" ? "is-gif" : "";
-    const badgeText = project.kind === "gif" ? "GIF · LOOP" : "VIDEO";
+    const badgeText = project.kind === "gif" ? "GIF · LOOP" : project.category;
 
     article.innerHTML = `
       <div class="card-header">
@@ -234,7 +314,7 @@
           src="${escapeAttr(mediaSrc)}"
           alt="${escapeAttr(`${project.client} — ${project.projectName}`)}"
           loading="lazy"
-          onerror="this.onerror=null;this.src='${escapeAttr(project.thumbnailUrl)}';"
+          referrerpolicy="no-referrer"
         />
         <span class="preview-veil" aria-hidden="true"></span>
         <span class="card-play-icon" aria-hidden="true">
@@ -242,11 +322,26 @@
             <polygon points="8,5 20,12 8,19" />
           </svg>
         </span>
-        <span class="card-badge">${badgeText}</span>
+        <span class="card-badge">${escapeHtml(badgeText)}</span>
       </div>
     `;
 
-    const openHandler = () => openLightbox(index);
+    const imgEl = article.querySelector("img");
+    if (imgEl) {
+      let triedFallback = false;
+      imgEl.addEventListener("error", () => {
+        if (!triedFallback && project.thumbnailFallbackUrl) {
+          triedFallback = true;
+          setTimeout(() => {
+            imgEl.src = project.thumbnailFallbackUrl;
+          }, 400);
+        } else {
+          imgEl.style.opacity = "0";
+        }
+      });
+    }
+
+    const openHandler = () => openLightboxWithList(state.filteredProjects, index);
     article.addEventListener("click", openHandler);
     article.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -260,6 +355,7 @@
 
   function renderWorkGrid() {
     const projects = getVisibleProjects();
+    const totalCount = getTotalScopedCount();
     state.filteredProjects = projects;
     gridEl.innerHTML = "";
 
@@ -280,12 +376,11 @@
       rowIndex += 1;
     }
 
-    // Show/hide "View all works" button when on All tab
-    if (state.activeClient === "All" && state.allProjects.length > 8) {
+    if (totalCount > 12) {
       toggleAllBtn.hidden = false;
       toggleAllBtn.textContent = state.showAllInAllTab
-        ? "Show selected works"
-        : `View all works (${state.allProjects.length})`;
+        ? "Show fewer works"
+        : `View all works (${totalCount})`;
     } else {
       toggleAllBtn.hidden = true;
     }
@@ -301,14 +396,19 @@
   /* ------------------------------------------------------------------------
      7. Full-Screen Cinema Lightbox
      ------------------------------------------------------------------------ */
+  function openLightboxWithList(items, index) {
+    state.lightboxItems = items || [];
+    openLightbox(index);
+  }
+
   function openLightbox(index) {
-    const project = state.filteredProjects[index];
+    const project = state.lightboxItems[index];
     if (!project) return;
 
     state.lightboxIndex = index;
     lightboxTitle.textContent = `${project.client}: ${project.projectName}`;
     lightboxDesc.textContent = project.description;
-    lightboxCounter.textContent = `${index + 1} / ${state.filteredProjects.length}`;
+    lightboxCounter.textContent = `${index + 1} / ${state.lightboxItems.length}`;
     lightboxDriveLink.href = project.viewUrl;
 
     if (project.kind === "gif") {
@@ -331,8 +431,8 @@
   }
 
   function stepLightbox(delta) {
-    if (state.lightboxIndex === -1 || state.filteredProjects.length === 0) return;
-    const len = state.filteredProjects.length;
+    if (state.lightboxIndex === -1 || state.lightboxItems.length === 0) return;
+    const len = state.lightboxItems.length;
     const nextIdx = (state.lightboxIndex + delta + len) % len;
     openLightbox(nextIdx);
   }
@@ -379,11 +479,12 @@
         syncStatus.textContent =
           source === "live-drive"
             ? "Live-synced with Google Drive"
-            : "Synced with Google Drive Portfolio";
+            : "Synced with Google Drive (Animation & Motion_VFX)";
       }
 
       renderMarquee(clients);
-      renderFilters(clients);
+      renderCategoryFilters();
+      renderClientFilters();
       renderWorkGrid();
     } catch (err) {
       console.error("Failed to initialize portfolio:", err);
