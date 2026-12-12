@@ -17,6 +17,7 @@ window.PORTFOLIO_CONFIG = {
   roleLine: "VFX Designer · Motion Designer · Game Animator",
   email: "matuan2098@gmail.com",
   githubUrl: "https://github.com/TuanMA68",
+  linkedinUrl: "https://www.linkedin.com/in/tuan-ma-587173173/",
   location: "Vietnam",
 
   // Root Google Drive folder containing Animation/ and Motion/
