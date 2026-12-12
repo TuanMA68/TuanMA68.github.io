@@ -1,13 +1,13 @@
 /**
  * Google Drive Portfolio Loader & Naming Convention Parser
  *
- * Folder Structure:
- *   - Top-level folder: "Animation" or "Motion_VFX" => Category
- *   - Reel videos: "Reel\animation.mp4", "Reel\motion.mp4" => Hero Reels
- *   - Nested client folder => Client Name (skipping structural wrappers like
- *     "2d_Animation", "Portfolio", "Game_Motion")
- *   - File name: "<Project Name>\<Project Description>.<ext>"
- *     (Supports both "\" and "/" as separators.)
+ * Supported Conventions:
+ *   1. Top-level folder: "Animation" or "Motion" => Category
+ *   2. Reel videos: "Reel\animation.mp4", "Reel\motion.mp4" => Hero Reels
+ *   3. Client folder: "<Client Name>" or "<Client Name>\<Client Description>"
+ *      (e.g. "Kakao\ make game Motion for Korean customer")
+ *   4. File name: "<Project Name>\<Project Description>.<ext>"
+ *      (Supports both "\" and "/" as separators.)
  */
 (function (global) {
   const PLAYABLE_MIME_PREFIXES = ["video/", "image/gif"];
@@ -16,6 +16,24 @@
     "2d_animation",
     "portfolio",
     "game_motion"
+  ]);
+
+  const LOCAL_PREVIEW_IDS = new Set([
+    "1AzXgeTszfkNBnTHL9E9-g80zCdpFh1N8",
+    "1EVbzHWg83ktvcsO9siBOV2W53mvWRyM2",
+    "1FyTURkQMFp0Smyon6h7SyJOfFWIdFHR6",
+    "1HClU_bpakZIqpG7FgET1aMBt80nxn803",
+    "1ieC2DTH9fR5mKSLxY3YE1Hb9_ij-B8Ul",
+    "1Ifn_naZ33vPBLIDixEn0OToMwNyljzbX",
+    "1NYveYz-qug6qza9dsPqbTYoAvs-IbnZS",
+    "1oMTCa88han32TRZOe8E7KMywx5-dHcwU",
+    "1p78GHUSIREjYPikWZD7rS4ff2amBXToB",
+    "1zVLV3Ayo1f0Ya-HKBavZoOsUIDg-nBNU",
+    "1fQEV378q9UvScjtuPMF2hIWuKZstWp_x",
+    "1gc7djWz_OkNBxjwxyBtgLT6tbrZhuSUF",
+    "1RFhTHfWCnXX2D0nh2s27uWHH1tbt3WQ2",
+    "1pIsN_ZQjhxKynhA5lPe8BF-ALZLKETbt",
+    "1dpxqPpgHQoJxtHhxYJS9TtJgiqFnOXWr"
   ]);
 
   function isPlayableMedia(file) {
@@ -32,9 +50,24 @@
       .trim();
   }
 
+  function splitConvention(str) {
+    const raw = String(str || "");
+    const backslashIdx = raw.indexOf("\\");
+    const slashIdx = raw.indexOf("/");
+    const sepIdx = backslashIdx !== -1 ? backslashIdx : slashIdx;
+    if (sepIdx === -1) {
+      return { name: raw.trim(), desc: "", hasSeparator: false };
+    }
+    return {
+      name: raw.slice(0, sepIdx).trim(),
+      desc: raw.slice(sepIdx + 1).trim(),
+      hasSeparator: true
+    };
+  }
+
   function formatCategory(raw) {
     const norm = (raw || "").toLowerCase().replace(/[\s_-]+/g, "");
-    if (norm.includes("motion") || norm.includes("vfx")) return "Motion & VFX";
+    if (norm.includes("motion") || norm.includes("vfx")) return "Motion";
     if (norm.includes("animation")) return "Animation";
     return cleanLabel(raw || "Selected");
   }
@@ -54,6 +87,25 @@
     return /^reel\s*[\\/]/i.test((baseName || "").trim());
   }
 
+  function cleanSubFolder(seg) {
+    const stripped = String(seg || "")
+      .replace(/[_\s]*gif$/i, "")
+      .replace(/_/g, " ")
+      .trim();
+    if (!stripped) return "";
+    const fixed = stripped
+      .replace(/^(\d+)\.(\S)/, "$1. $2")
+      .replace(/\bGragon\b/i, "Dragon")
+      .replace(/\bmokey\b/i, "Monkey");
+    return fixed.charAt(0).toUpperCase() + fixed.slice(1);
+  }
+
+  function getHoverPreviewUrl(id, kind) {
+    if (kind === "gif") return `https://lh3.googleusercontent.com/d/${id}`;
+    if (LOCAL_PREVIEW_IDS.has(id)) return `assets/previews/${id}.mp4`;
+    return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+  }
+
   function parseDriveFile(file) {
     const path = Array.isArray(file.path) && file.path.length > 0 ? file.path : ["Selected"];
     const categoryRaw = path[0];
@@ -63,30 +115,32 @@
     const kind = getMediaKind(file);
     const isReel = isReelFilename(baseName);
 
-    // Extract client folder & optional subfolders inside the category
+    // Extract client folder & optional folder-level description ("Client\Description")
     const innerPath = path.slice(1).filter((seg) => !WRAPPER_FOLDERS.has(seg.toLowerCase().trim()));
-    const clientRaw = innerPath.length > 0 ? innerPath[0] : categoryRaw;
+    const clientSegment = innerPath.length > 0 ? innerPath[0] : categoryRaw;
+    const parsedFolder = splitConvention(clientSegment);
+
+    const clientRaw = parsedFolder.name;
+    const folderDescription = parsedFolder.desc;
     const client = cleanLabel(clientRaw)
       .replace(/^3D animation$/i, "3D Animation")
+      .replace(/^UI animation$/i, "UI Animation")
       .replace(/^Wolfoo game$/i, "Wolfoo Game")
       .replace(/^Card game$/i, "Card Game");
 
     const subFolders = innerPath
       .slice(1)
-      .filter((seg) => !/^.*gif$/i.test(seg.trim()));
+      .map(cleanSubFolder)
+      .filter(Boolean);
 
+    const parsedFile = splitConvention(baseName);
     let projectName = "";
     let description = "";
     let usedConvention = false;
 
-    // Primary convention: "\" separator (and "/" fallback)
-    const backslashIdx = baseName.indexOf("\\");
-    const slashIdx = baseName.indexOf("/");
-    const sepIdx = backslashIdx !== -1 ? backslashIdx : slashIdx;
-
-    if (sepIdx !== -1) {
-      projectName = baseName.slice(0, sepIdx).trim();
-      description = baseName.slice(sepIdx + 1).trim();
+    if (parsedFile.hasSeparator) {
+      projectName = parsedFile.name;
+      description = parsedFile.desc || folderDescription;
       usedConvention = true;
     } else {
       const cleanedBase = cleanLabel(baseName)
@@ -94,44 +148,23 @@
         .replace(/^Atack$/i, "Attack");
 
       if (subFolders.length > 0) {
-        const subLabel = cleanLabel(subFolders.join(" — "))
-          .replace(/^(\d+)\.(\S)/, "$1. $2")
-          .replace(/\bGragon\b/i, "Dragon");
-        projectName = `${subLabel} · ${cleanedBase}`;
-        description =
-          kind === "gif"
-            ? `Character animation & VFX loop crafted for ${client}.`
-            : `${category} production for ${client}.`;
+        projectName = `${subFolders.join(" — ")} · ${cleanedBase}`;
       } else {
-        const isNumericId = /^\d{6,}$/.test(cleanedBase);
+        const isNumericId = /^-?\d{6,}$/.test(cleanedBase);
         projectName = isNumericId ? `${client} Reel` : cleanedBase;
+      }
+
+      if (folderDescription) {
+        description = folderDescription;
+      } else {
         description =
-          category === "Motion & VFX"
+          category === "Motion"
             ? `Game motion graphics & visual effects produced for ${client}.`
             : kind === "gif"
               ? `Real-time character animation & FX loop for ${client}.`
               : `Game & character animation showcase for ${client}.`;
       }
     }
-
-  const LOCAL_PREVIEW_IDS = new Set([
-    "1AzXgeTszfkNBnTHL9E9-g80zCdpFh1N8",
-    "1EVbzHWg83ktvcsO9siBOV2W53mvWRyM2",
-    "1FyTURkQMFp0Smyon6h7SyJOfFWIdFHR6",
-    "1HClU_bpakZIqpG7FgET1aMBt80nxn803",
-    "1ieC2DTH9fR5mKSLxY3YE1Hb9_ij-B8Ul",
-    "1Ifn_naZ33vPBLIDixEn0OToMwNyljzbX",
-    "1NYveYz-qug6qza9dsPqbTYoAvs-IbnZS",
-    "1oMTCa88han32TRZOe8E7KMywx5-dHcwU",
-    "1p78GHUSIREjYPikWZD7rS4ff2amBXToB",
-    "1zVLV3Ayo1f0Ya-HKBavZoOsUIDg-nBNU"
-  ]);
-
-  function getHoverPreviewUrl(id, kind) {
-    if (kind === "gif") return `https://lh3.googleusercontent.com/d/${id}`;
-    if (LOCAL_PREVIEW_IDS.has(id)) return `assets/previews/${id}.mp4`;
-    return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
-  }
 
     const id = file.id;
     return {
