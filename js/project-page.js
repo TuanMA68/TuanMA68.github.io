@@ -339,11 +339,6 @@
         });
       }
 
-      credits.push({
-        label: tr("project.credit.source"),
-        html: `<a href="${escapeAttr(project.viewUrl)}" target="_blank" rel="noopener noreferrer" class="link-underline">${escapeHtml(tr("project.openDrive"))}</a>`
-      });
-
       const creditsList = document.getElementById("credits-list");
       creditsList.innerHTML = credits
         .map(

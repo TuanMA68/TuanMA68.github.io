@@ -786,17 +786,12 @@
 
   let lastPortfolioSource = "manifest";
 
-  function applyPortfolioData({ projects, reels, source }) {
+  function applyPortfolioData({ projects, reels }) {
     state.allProjects = projects;
-    lastPortfolioSource = source;
     syncHeroReelsFromDrive(reels);
     const clients = getUniqueClients(projects);
     if (statProjects) statProjects.textContent = String(projects.length);
     if (statClients) statClients.textContent = String(clients.length);
-    if (syncStatus) {
-      syncStatus.textContent =
-        source === "live-drive" ? t("footer.syncedLive") : t("footer.syncedStatic");
-    }
 
     renderMarquee(clients);
     renderCategoryFilters();
@@ -805,10 +800,6 @@
   }
 
   window.addEventListener("site-lang-change", () => {
-    if (syncStatus) {
-      syncStatus.textContent =
-        lastPortfolioSource === "live-drive" ? t("footer.syncedLive") : t("footer.syncedStatic");
-    }
     if (state.allProjects.length > 0) {
       renderCategoryFilters();
       renderClientFilters();
