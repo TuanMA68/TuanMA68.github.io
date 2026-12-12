@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TUAN MA — VFX Designer, Motion Designer & Game Animator</title>
+  <meta
+    name="description"
+    content="Portfolio of Tuan MA — VFX Designer, Motion Designer, and Game Animator crafting real-time effects, character animations, and game marketing motion."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111111'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%23f6f5f3'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Fixed Editorial Header -->
+  <header class="site-header" id="site-header">
+    <a href="#top" class="brand-link" aria-label="Tuan MA Home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span id="brand-name">TUAN MA</span>
+    </a>
+
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links" id="desktop-nav">
+        <li><a href="#work" class="nav-link text-nav" data-section="work">Work</a></li>
+        <li><a href="#capabilities" class="nav-link text-nav" data-section="capabilities">Capabilities</a></li>
+        <li><a href="#about" class="nav-link text-nav" data-section="about">About</a></li>
+        <li><a href="#contact" class="nav-link text-nav" data-section="contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      id="mobile-menu-toggle"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      Menu
+    </button>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+    <ul class="mobile-menu-list">
+      <li><a href="#work" class="mobile-menu-link">Work</a></li>
+      <li><a href="#capabilities" class="mobile-menu-link">Capabilities</a></li>
+      <li><a href="#about" class="mobile-menu-link">About</a></li>
+      <li><a href="#contact" class="mobile-menu-link">Contact</a></li>
+    </ul>
+    <div class="text-body-s text-muted">
+      <p>VFX · Motion Design · Game Animation</p>
+      <p><a href="mailto:matuan2098@gmail.com" class="link-underline">matuan2098@gmail.com</a></p>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- Hero Full-Bleed Reel + Statement -->
+    <section class="hero-section" aria-label="Showreel">
+      <div class="hero-reel" id="hero-reel">
+        <img
+          id="hero-poster"
+          class="hero-poster"
+          src="https://drive.google.com/thumbnail?id=1zVLV3Ayo1f0Ya-HKBavZoOsUIDg-nBNU&sz=w1600"
+          alt="Showreel preview frame"
+        />
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <button
+          type="button"
+          class="hero-center-trigger"
+          id="hero-play-trigger"
+          aria-label="Play showreel video"
+        >
+          <span class="hero-play-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="8,5 20,12 8,19" />
+            </svg>
+          </span>
+          <span class="hero-play-label">Play Showreel</span>
+        </button>
+
+        <div class="hero-iframe-wrap" id="hero-iframe-wrap"></div>
+
+        <span class="hero-meta-tag" id="hero-meta-tag">Showreel · VFX &amp; Game Motion</span>
+
+        <button
+          type="button"
+          class="hero-corner-btn"
+          id="hero-toggle-btn"
+          aria-label="Toggle showreel playback"
+          title="Play / Stop reel"
+        >
+          <svg id="hero-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="7,5 20,12 7,19" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="hero-statement page-x reveal">
+        <h1 class="text-display">
+          VFX, motion design, and game animation built to make every frame impossible to miss.
+        </h1>
+        <div class="hero-cta-row">
+          <span class="text-body-l text-muted">Have a game or motion project in mind?</span>
+          <a href="#contact" class="btn-primary">Get in touch</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Client / Project Folder Marquee -->
+    <section class="marquee-band" aria-label="Clients and titles">
+      <div class="marquee-track" id="client-marquee">
+        <!-- Populated dynamically from Google Drive folders -->
+      </div>
+    </section>
+
+    <!-- Selected Work Section -->
+    <section class="work-section page-x" id="work" aria-labelledby="work-heading">
+      <div class="work-header">
+        <span class="text-caption text-muted" id="work-heading">Selected work</span>
+        <div class="filter-bar" id="client-filters" role="tablist" aria-label="Filter projects by client">
+          <!-- Populated dynamically from Drive folder names -->
+        </div>
+      </div>
+
+      <div class="work-grid" id="work-grid" aria-live="polite">
+        <!-- Alternating 2fr/1fr, 1fr/1fr, 1fr/2fr editorial rows rendered by main.js -->
+      </div>
+
+      <div class="work-footer-actions" id="work-footer-actions">
+        <button type="button" class="btn-secondary" id="toggle-all-btn" hidden>
+          View all works
+        </button>
+        <a
+          href="https://drive.google.com/drive/folders/1C_W38FLM1mhPtvthJ7Z8APwktRCrh8Fs"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-caption link-underline"
+        >
+          Open Google Drive Archive ↗
+        </a>
+      </div>
+    </section>
+
+    <!-- Capabilities Section -->
+    <section class="capabilities-section page-x" id="capabilities" aria-labelledby="capabilities-heading">
+      <p class="text-caption text-muted section-kicker">Capabilities</p>
+      <h2 class="text-h1 capabilities-intro reveal" id="capabilities-heading">
+        Motion systems and real-time effects engineered for games and audiences.
+      </h2>
+
+      <div class="capabilities-grid">
+        <article class="capability-col reveal">
+          <h3 class="text-h3">Game VFX</h3>
+          <p class="text-body">
+            High-impact visual effects that communicate gameplay clarity, weight, and spectacle at locked framerates.
+          </p>
+          <ul class="capability-list">
+            <li>Combat &amp; Skill Effects</li>
+            <li>2D Frame-by-Frame FX</li>
+            <li>Particle Systems &amp; Shaders</li>
+            <li>UI &amp; Reward Celebration FX</li>
+          </ul>
+        </article>
+
+        <article class="capability-col reveal">
+          <h3 class="text-h3">Motion Design</h3>
+          <p class="text-body">
+            Sharp, scroll-stopping trailers and social campaigns tailored for game launches, user acquisition, and brand reveals.
+          </p>
+          <ul class="capability-list">
+            <li>Game Marketing Trailers</li>
+            <li>9:16 Social &amp; Playable Ads</li>
+            <li>Kinetic Typography &amp; Titles</li>
+            <li>Animated Key Art &amp; Wallpapers</li>
+          </ul>
+        </article>
+
+        <article class="capability-col reveal">
+          <h3 class="text-h3">Game Animation</h3>
+          <p class="text-body">
+            Expressive character and creature motion built with clean silhouettes, snappy timing, and production-ready rigs.
+          </p>
+          <ul class="capability-list">
+            <li>Idle, Attack &amp; Combo Cycles</li>
+            <li>2D Rigging &amp; Spine Animation</li>
+            <li>Mascot &amp; Creature Loops</li>
+            <li>In-Engine Integration Support</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section page-x" id="about" aria-labelledby="about-heading">
+      <p class="text-caption text-muted section-kicker">About</p>
+      <div class="about-grid">
+        <h2 class="text-h2 reveal" id="about-heading">
+          Independent VFX Designer, Motion Designer, and Game Animator partnering with studios and game teams.
+        </h2>
+
+        <div class="about-copy reveal">
+          <p class="text-body text-muted">
+            I specialize in bringing game worlds to life — from punchy combat VFX and looping character animations to high-converting social media trailers and animated key art.
+          </p>
+          <p class="text-body text-muted">
+            Every project in this portfolio is streamed directly from my Google Drive production archive, organized by client folder and project brief so new reels and loops stay up to date.
+          </p>
+
+          <div class="about-stats">
+            <div>
+              <div class="stat-value" id="stat-projects">—</div>
+              <div class="stat-label">Published Assets</div>
+            </div>
+            <div>
+              <div class="stat-value" id="stat-clients">—</div>
+              <div class="stat-label">Client Folders</div>
+            </div>
+            <div>
+              <div class="stat-value">VFX · 2D</div>
+              <div class="stat-label">Core Focus</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pre-Footer CTA -->
+    <section class="prefooter-cta page-x reveal" id="contact" aria-labelledby="contact-heading">
+      <h2 class="text-h2" id="contact-heading">
+        Have a game or motion project in mind? I'd love to learn more. Need VFX or animation that stands out on social and in-game? Let's talk.
+      </h2>
+      <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="btn-primary">
+        Chat With Me
+      </a>
+    </section>
+  </main>
+
+  <!-- Editorial 3-Column Footer -->
+  <footer class="site-footer page-x">
+    <div class="footer-grid">
+      <div>
+        <p class="text-caption text-muted footer-col-label">Direct Contact</p>
+        <p class="text-h2">Vietnam<br />Worldwide Remote</p>
+        <div class="footer-contact-links text-body-l">
+          <a href="mailto:matuan2098@gmail.com" class="link-underline">matuan2098@gmail.com</a>
+        </div>
+        <p class="text-body-s footer-hours">Available for studio contracts &amp; freelance</p>
+      </div>
+
+      <div>
+        <p class="text-caption text-muted footer-col-label">Built for</p>
+        <ul class="opacity-stack text-h2">
+          <li>Game Studios</li>
+          <li>Marketing Teams</li>
+          <li>Indie Developers</li>
+          <li>Creative Agencies</li>
+        </ul>
+      </div>
+
+      <div>
+        <ul class="footer-right-links text-body-l">
+          <li>
+            <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="link-underline is-primary">
+              Start a project
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/TuanMA68" target="_blank" rel="noopener noreferrer" class="link-underline">
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://drive.google.com/drive/folders/1C_W38FLM1mhPtvthJ7Z8APwktRCrh8Fs"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link-underline"
+            >
+              Google Drive
+            </a>
+          </li>
+          <li>
+            <a href="#top" class="link-underline">Back to top ↑</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom text-caption">
+      <span>© <span id="current-year"></span> TUAN MA. All rights reserved.</span>
+      <span id="sync-status">Synced with Google Drive Portfolio</span>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Cinema Lightbox -->
+  <div
+    class="lightbox"
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="lightbox-title"
+  >
+    <div class="lightbox-topbar">
+      <div class="lightbox-meta">
+        <h3 class="text-h3" id="lightbox-title">Project Title</h3>
+        <p class="text-body" id="lightbox-desc">Project description</p>
+      </div>
+      <div class="lightbox-controls">
+        <button type="button" class="lightbox-btn" id="lightbox-prev" aria-label="Previous project">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <button type="button" class="lightbox-btn" id="lightbox-next" aria-label="Next project">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+        <button type="button" class="lightbox-btn" id="lightbox-close" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="lightbox-stage" id="lightbox-stage"></div>
+
+    <div class="lightbox-footer">
+      <span id="lightbox-counter">1 / 1</span>
+      <a id="lightbox-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="link-underline">
+        Open original in Google Drive ↗
+      </a>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/drive-loader.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
