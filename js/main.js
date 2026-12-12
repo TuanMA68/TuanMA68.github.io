@@ -159,11 +159,82 @@
     heroVisibilityObserver.observe(heroReel);
   }
 
+  // Draggable Split Divider between the 2 Hero Reels
+  const heroDivider = document.getElementById("hero-divider");
+  const heroPanelLeft = document.getElementById("hero-panel-left");
+  const heroPanelRight = document.getElementById("hero-panel-right");
+  let heroSplitPct = 50;
+  let isDraggingSplit = false;
+  let suppressNextPanelClick = false;
+
+  function applyHeroSplit(pct) {
+    heroSplitPct = Math.min(85, Math.max(15, pct));
+    heroReel.style.setProperty("--hero-split", `${heroSplitPct.toFixed(2)}%`);
+    if (heroDivider) {
+      heroDivider.setAttribute("aria-valuenow", String(Math.round(heroSplitPct)));
+    }
+    if (heroPanelLeft) heroPanelLeft.classList.toggle("is-narrow", heroSplitPct < 24);
+    if (heroPanelRight) heroPanelRight.classList.toggle("is-narrow", 100 - heroSplitPct < 24);
+  }
+
+  if (heroDivider && heroReel) {
+    const updateFromClientX = (clientX) => {
+      const rect = heroReel.getBoundingClientRect();
+      if (!rect.width) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      applyHeroSplit(pct);
+    };
+
+    heroDivider.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      isDraggingSplit = true;
+      suppressNextPanelClick = true;
+      heroReel.classList.add("is-dragging");
+      heroDivider.setPointerCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+
+    heroDivider.addEventListener("pointermove", (e) => {
+      if (!isDraggingSplit) return;
+      updateFromClientX(e.clientX);
+    });
+
+    const endDrag = (e) => {
+      if (!isDraggingSplit) return;
+      isDraggingSplit = false;
+      heroReel.classList.remove("is-dragging");
+      if (e && heroDivider.hasPointerCapture(e.pointerId)) {
+        heroDivider.releasePointerCapture(e.pointerId);
+      }
+      setTimeout(() => {
+        suppressNextPanelClick = false;
+      }, 60);
+    };
+
+    heroDivider.addEventListener("pointerup", endDrag);
+    heroDivider.addEventListener("pointercancel", endDrag);
+    heroDivider.addEventListener("dblclick", () => applyHeroSplit(50));
+
+    heroDivider.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        applyHeroSplit(heroSplitPct - 5);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        applyHeroSplit(heroSplitPct + 5);
+      } else if (e.key === "Home" || e.key === "Enter") {
+        e.preventDefault();
+        applyHeroSplit(50);
+      }
+    });
+  }
+
   heroPanels.forEach((panel) => {
     const idx = Number(panel.dataset.reelIndex || 0);
     const reel = (config.heroReels || [])[idx];
     if (!reel) return;
     const goToReel = () => {
+      if (suppressNextPanelClick) return;
       window.location.href = `project.html?id=${encodeURIComponent(reel.fileId)}`;
     };
     panel.addEventListener("click", goToReel);

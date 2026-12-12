@@ -71,12 +71,12 @@
           <!-- Left: Animation Reel (autoplays muted & looped) -->
           <div
             class="hero-reel-panel"
+            id="hero-panel-left"
             role="button"
             tabindex="0"
             data-reel-index="0"
             aria-label="Watch Animation Reel with sound"
           >
-            <span class="hero-panel-bar" aria-hidden="true"></span>
             <video
               class="hero-reel-video"
               src="assets/reels/animation-reel.mp4"
@@ -98,12 +98,12 @@
           <!-- Right: Motion & VFX Reel (autoplays muted & looped) -->
           <div
             class="hero-reel-panel"
+            id="hero-panel-right"
             role="button"
             tabindex="0"
             data-reel-index="1"
             aria-label="Watch Motion & VFX Reel with sound"
           >
-            <span class="hero-panel-bar" aria-hidden="true"></span>
             <video
               class="hero-reel-video"
               src="assets/reels/motion-reel.mp4"
@@ -121,6 +121,28 @@
               <span class="hero-panel-action">Click to watch full screen with sound ↗</span>
             </div>
           </div>
+        </div>
+
+        <!-- Draggable Split Divider -->
+        <div
+          class="hero-divider"
+          id="hero-divider"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Drag to resize Animation and Motion reels"
+          aria-valuemin="15"
+          aria-valuemax="85"
+          aria-valuenow="50"
+          tabindex="0"
+          title="Drag to resize · Double-click to reset"
+        >
+          <span class="hero-divider-line" aria-hidden="true"></span>
+          <span class="hero-divider-grip" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 3 12 9 6" />
+              <polyline points="15 6 21 12 15 18" />
+            </svg>
+          </span>
         </div>
 
         <button
