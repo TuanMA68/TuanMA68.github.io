@@ -14,7 +14,7 @@
   --radius-none: 0px;
 
   --page-x: 5vw;
-  --header-h: 88px;
+  --header-h: 108px;
   --nav-gap: 40px;
 
   --font-sans: "Helvetica Neue", "Inter", Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -240,8 +240,8 @@ button {
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-size: 1.25rem;
+  gap: 16px;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -249,12 +249,12 @@ button {
 }
 
 .brand-avatar {
-  width: 38px;
-  height: 38px;
+  width: 76px;
+  height: 76px;
   border-radius: 9999px;
   object-fit: cover;
   object-position: center;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.24);
   background-color: var(--surface);
   flex-shrink: 0;
   transition: border-color 0.2s ease, transform 0.2s ease;
@@ -447,20 +447,13 @@ button {
   transition: background-color 0.18s ease, width 0.18s ease;
 }
 
-.hero-divider-grip {
+.hero-divider-pill {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 6px;
+  height: 52px;
   border-radius: 9999px;
-  background-color: rgba(19, 19, 20, 0.82);
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: transform 0.18s var(--ease-out-expo), background-color 0.18s ease, border-color 0.18s ease;
+  background-color: rgba(255, 255, 255, 0.72);
+  transition: transform 0.18s var(--ease-out-expo), background-color 0.18s ease, height 0.18s ease;
 }
 
 .hero-divider:hover .hero-divider-line,
@@ -468,11 +461,11 @@ button {
   background-color: #ffffff;
 }
 
-.hero-divider:hover .hero-divider-grip,
-.hero-reel.is-dragging .hero-divider-grip {
-  transform: scale(1.08);
-  background-color: #131314;
-  border-color: #ffffff;
+.hero-divider:hover .hero-divider-pill,
+.hero-reel.is-dragging .hero-divider-pill {
+  background-color: #ffffff;
+  height: 68px;
+  transform: scaleX(1.2);
 }
 
 .hero-panel-meta {
@@ -1171,7 +1164,12 @@ button {
 
 @media (max-width: 767px) {
   :root {
-    --header-h: 72px;
+    --header-h: 82px;
+  }
+
+  .brand-avatar {
+    width: 52px;
+    height: 52px;
   }
 
   .nav-links {

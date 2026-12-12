@@ -168,7 +168,7 @@
   let suppressNextPanelClick = false;
 
   function applyHeroSplit(pct) {
-    heroSplitPct = Math.min(85, Math.max(15, pct));
+    heroSplitPct = Math.min(86, Math.max(14, pct));
     heroReel.style.setProperty("--hero-split", `${heroSplitPct.toFixed(2)}%`);
     if (heroDivider) {
       heroDivider.setAttribute("aria-valuenow", String(Math.round(heroSplitPct)));
@@ -177,12 +177,32 @@
     if (heroPanelRight) heroPanelRight.classList.toggle("is-narrow", 100 - heroSplitPct < 24);
   }
 
+  // Smooth progressive resistance when approaching left/right boundaries
+  function applyEdgeResistance(rawPct) {
+    const softMin = 24;
+    const softMax = 76;
+    const hardMin = 14;
+    const hardMax = 86;
+
+    if (rawPct >= softMin && rawPct <= softMax) return rawPct;
+
+    if (rawPct > softMax) {
+      const excess = rawPct - softMax;
+      const maxExtra = hardMax - softMax;
+      return softMax + (maxExtra * excess) / (excess + maxExtra * 1.15);
+    }
+
+    const excess = softMin - rawPct;
+    const maxExtra = softMin - hardMin;
+    return softMin - (maxExtra * excess) / (excess + maxExtra * 1.15);
+  }
+
   if (heroDivider && heroReel) {
     const updateFromClientX = (clientX) => {
       const rect = heroReel.getBoundingClientRect();
       if (!rect.width) return;
-      const pct = ((clientX - rect.left) / rect.width) * 100;
-      applyHeroSplit(pct);
+      const rawPct = ((clientX - rect.left) / rect.width) * 100;
+      applyHeroSplit(applyEdgeResistance(rawPct));
     };
 
     heroDivider.addEventListener("pointerdown", (e) => {
