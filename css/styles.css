@@ -1150,3 +1150,171 @@ button {
     padding-block: 64px;
   }
 }
+
+/* ==========================================================================
+   Hover-to-Load-and-Play Video / GIF Preview Layer
+   ========================================================================== */
+.card-hover-video,
+.card-hover-gif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  z-index: 1;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.card-media.is-gif .card-hover-gif {
+  object-fit: contain;
+  background-color: var(--media-bg);
+}
+
+.card-media.is-preview-playing .card-hover-video,
+.card-media.is-preview-playing .card-hover-gif {
+  opacity: 1;
+}
+
+.card-media.is-preview-playing .card-thumb {
+  opacity: 0;
+}
+
+.card-media.is-preview-playing .preview-veil,
+.card-media.is-preview-playing .card-play-icon {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Case Study / Project Detail Page (ravie.co/spotify exact structure)
+   ========================================================================== */
+.site-header.is-sticky {
+  position: sticky;
+  top: 0;
+}
+
+.case-hero-header {
+  padding-top: 96px;
+  padding-bottom: 48px;
+}
+
+.case-title {
+  margin-top: 12px;
+  max-width: 28ch;
+}
+
+.case-summary {
+  margin-top: 24px;
+  max-width: 64ch;
+  color: var(--fg);
+}
+
+.case-hero-media {
+  width: 100%;
+}
+
+.case-media-figure {
+  width: 100%;
+}
+
+.case-media-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: var(--media-bg);
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.case-stage-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.case-stage-gif {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.case-block {
+  padding-block: 48px;
+}
+
+.case-cta-link {
+  margin-top: 12px;
+}
+
+.case-gallery-section {
+  padding-block: 24px 48px;
+}
+
+.case-section-label {
+  margin-bottom: 24px;
+}
+
+.case-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.case-gallery-tile {
+  display: block;
+}
+
+.credits-list {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.credit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+}
+
+.credit-row dt {
+  flex-shrink: 0;
+}
+
+.credit-row dd {
+  text-align: right;
+  color: var(--fg);
+}
+
+.case-more-work {
+  padding-bottom: 96px;
+}
+
+.case-more-grid {
+  margin-top: 24px;
+}
+
+@media (max-width: 767px) {
+  .case-hero-header {
+    padding-top: 64px;
+    padding-bottom: 36px;
+  }
+
+  .case-block {
+    padding-block: 32px;
+  }
+
+  .case-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .case-more-work {
+    padding-bottom: 64px;
+  }
+}
+

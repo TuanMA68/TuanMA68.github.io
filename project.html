@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project — TUAN MA</title>
+  <meta
+    name="description"
+    content="Case study and project details by Tuan MA — VFX Designer, Motion Designer & Game Animator."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111111'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%23f6f5f3'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="project-page">
+  <!-- Sticky Editorial Header (ravie.co/spotify style) -->
+  <header class="site-header nav-solid is-sticky" id="site-header">
+    <a href="index.html" class="brand-link" aria-label="Tuan MA Home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>TUAN MA</span>
+    </a>
+
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links" id="desktop-nav">
+        <li><a href="index.html#work" class="nav-link text-nav is-active">Work</a></li>
+        <li><a href="index.html#capabilities" class="nav-link text-nav">Capabilities</a></li>
+        <li><a href="index.html#about" class="nav-link text-nav">About</a></li>
+        <li><a href="index.html#contact" class="nav-link text-nav">Contact</a></li>
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      id="mobile-menu-toggle"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      Menu
+    </button>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+    <ul class="mobile-menu-list">
+      <li><a href="index.html#work" class="mobile-menu-link">Work</a></li>
+      <li><a href="index.html#capabilities" class="mobile-menu-link">Capabilities</a></li>
+      <li><a href="index.html#about" class="mobile-menu-link">About</a></li>
+      <li><a href="index.html#contact" class="mobile-menu-link">Contact</a></li>
+    </ul>
+    <div class="text-body-s text-muted">
+      <p>VFX · Motion Design · Game Animation</p>
+      <p><a href="mailto:matuan2098@gmail.com" class="link-underline">matuan2098@gmail.com</a></p>
+    </div>
+  </div>
+
+  <main id="project-main">
+    <article class="case-study">
+      <!-- 1. Top Hero / Title Block (1-column left-aligned, 5vw padding) -->
+      <header class="case-hero-header page-x">
+        <p class="text-caption text-muted" id="case-eyebrow">Loading…</p>
+        <h1 class="text-h1 case-title" id="case-title">Loading project…</h1>
+        <p class="text-body-l case-summary" id="case-summary"></p>
+      </header>
+
+      <!-- 2. Full-Bleed 100vw 16:9 Main Video / Media Stage -->
+      <div class="case-hero-media">
+        <figure class="case-media-figure">
+          <div class="case-media-stage" id="case-media-stage">
+            <!-- Populated by project-page.js -->
+          </div>
+        </figure>
+      </div>
+
+      <!-- 3. Inline CTA Block #1 -->
+      <section class="case-block page-x reveal" aria-label="Project inquiry">
+        <p class="text-caption text-muted">Have a project in mind?</p>
+        <p class="case-cta-link">
+          <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="text-body-l link-underline">
+            Start a conversation →
+          </a>
+        </p>
+      </section>
+
+      <!-- 4. Related Client Stills / Shots Gallery (3-column 16:9 grid, shown when client has multiple assets) -->
+      <section class="case-gallery-section page-x reveal" id="case-gallery-section" hidden aria-label="More from this client">
+        <p class="text-caption text-muted case-section-label" id="case-gallery-label">More from this client</p>
+        <div class="case-gallery-grid" id="case-gallery-grid"></div>
+      </section>
+
+      <!-- 5. Inline CTA Block #2 (shown when gallery is present) -->
+      <section class="case-block page-x reveal" id="case-cta-second" hidden aria-label="Project inquiry">
+        <p class="text-caption text-muted">Have a project in mind?</p>
+        <p class="case-cta-link">
+          <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="text-body-l link-underline">
+            Start a conversation →
+          </a>
+        </p>
+      </section>
+
+      <!-- 6. Credits & Specs Section (ravie.co/spotify full-width key-value rows) -->
+      <section class="case-block page-x reveal" aria-labelledby="credits-heading">
+        <h2 class="text-caption text-muted" id="credits-heading">Credits</h2>
+        <dl class="credits-list" id="credits-list">
+          <!-- Populated dynamically -->
+        </dl>
+      </section>
+
+      <!-- 7. More Work Section (2-column equal split matching ravie.co/spotify) -->
+      <section class="case-block case-more-work page-x reveal" aria-labelledby="more-work-heading">
+        <h2 class="text-caption text-muted" id="more-work-heading">More work</h2>
+        <div class="work-grid case-more-grid" id="more-work-grid">
+          <!-- 2 equal-width cards rendered by project-page.js -->
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <!-- Standard Editorial 3-Column Footer -->
+  <footer class="site-footer page-x">
+    <div class="footer-grid">
+      <div>
+        <p class="text-caption text-muted footer-col-label">Direct Contact</p>
+        <p class="text-h2">Vietnam<br />Worldwide Remote</p>
+        <div class="footer-contact-links text-body-l">
+          <a href="mailto:matuan2098@gmail.com" class="link-underline">matuan2098@gmail.com</a>
+        </div>
+        <p class="text-body-s footer-hours">Available for studio contracts &amp; freelance</p>
+      </div>
+
+      <div>
+        <p class="text-caption text-muted footer-col-label">Built for</p>
+        <ul class="opacity-stack text-h2">
+          <li>Game Studios</li>
+          <li>Marketing Teams</li>
+          <li>Indie Developers</li>
+          <li>Creative Agencies</li>
+        </ul>
+      </div>
+
+      <div>
+        <ul class="footer-right-links text-body-l">
+          <li>
+            <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="link-underline is-primary">
+              Start a project
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/TuanMA68" target="_blank" rel="noopener noreferrer" class="link-underline">
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://drive.google.com/drive/folders/1If3FrrYsSSnuJA1UZ4C0iJ1W3CzapoIA"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link-underline"
+            >
+              Google Drive
+            </a>
+          </li>
+          <li>
+            <a href="index.html#work" class="link-underline">All work →</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom text-caption">
+      <span>© <span id="current-year"></span> TUAN MA. All rights reserved.</span>
+      <span>Synced with Google Drive (Animation &amp; Motion_VFX)</span>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/drive-loader.js"></script>
+  <script src="js/project-page.js"></script>
+</body>
+</html>

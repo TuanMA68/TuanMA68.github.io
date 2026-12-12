@@ -151,12 +151,16 @@
 
   heroPanels.forEach((panel) => {
     const idx = Number(panel.dataset.reelIndex || 0);
-    const openReel = () => openLightboxWithList(heroLightboxReels, idx);
-    panel.addEventListener("click", openReel);
+    const reel = (config.heroReels || [])[idx];
+    if (!reel) return;
+    const goToReel = () => {
+      window.location.href = `project.html?id=${encodeURIComponent(reel.fileId)}`;
+    };
+    panel.addEventListener("click", goToReel);
     panel.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        openReel();
+        goToReel();
       }
     });
   });
@@ -260,7 +264,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Alternating Editorial Grid (ravie.co rhythm: wide -> even -> narrow)
+     6. Alternating Editorial Grid + Hover-to-Load-and-Play Video Previews
      ------------------------------------------------------------------------ */
   const ROW_LEADS = ["wide", "even", "narrow"];
 
@@ -290,18 +294,81 @@
       : scoped.length;
   }
 
-  function createCardElement(project, index) {
-    const article = document.createElement("article");
-    article.className = "project-card reveal";
-    article.tabIndex = 0;
-    article.setAttribute("role", "button");
-    article.setAttribute("aria-label", `Open ${project.client}: ${project.projectName}`);
+  function attachHoverVideoPreview(cardEl, project) {
+    const mediaBox = cardEl.querySelector(".card-media");
+    if (!mediaBox) return;
 
-    const mediaSrc = project.kind === "gif" ? project.gifUrl : project.thumbnailUrl;
+    let videoEl = null;
+    let gifImgEl = null;
+
+    cardEl.addEventListener("mouseenter", () => {
+      mediaBox.classList.add("is-hovering");
+
+      if (project.kind === "gif") {
+        if (!gifImgEl) {
+          gifImgEl = document.createElement("img");
+          gifImgEl.className = "card-hover-gif";
+          gifImgEl.alt = "";
+          gifImgEl.referrerPolicy = "no-referrer";
+          gifImgEl.addEventListener("load", () => {
+            if (mediaBox.classList.contains("is-hovering")) {
+              mediaBox.classList.add("is-preview-playing");
+            }
+          });
+          gifImgEl.src = project.gifUrl;
+          mediaBox.appendChild(gifImgEl);
+        } else {
+          mediaBox.classList.add("is-preview-playing");
+        }
+        return;
+      }
+
+      // Video card: lazily load and play inline on hover
+      if (!videoEl) {
+        videoEl = document.createElement("video");
+        videoEl.className = "card-hover-video";
+        videoEl.muted = true;
+        videoEl.loop = true;
+        videoEl.playsInline = true;
+        videoEl.preload = "auto";
+        videoEl.src = project.hoverPreviewUrl;
+
+        videoEl.addEventListener("playing", () => {
+          if (mediaBox.classList.contains("is-hovering")) {
+            mediaBox.classList.add("is-preview-playing");
+          }
+        });
+        videoEl.addEventListener("error", () => {
+          mediaBox.classList.remove("is-preview-playing");
+        });
+        mediaBox.appendChild(videoEl);
+      }
+
+      videoEl.currentTime = 0;
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    });
+
+    cardEl.addEventListener("mouseleave", () => {
+      mediaBox.classList.remove("is-hovering", "is-preview-playing");
+      if (videoEl) {
+        videoEl.pause();
+      }
+    });
+  }
+
+  function createCardElement(project) {
+    const link = document.createElement("a");
+    link.className = "project-card reveal";
+    link.href = `project.html?id=${encodeURIComponent(project.id)}`;
+    link.setAttribute("aria-label", `Open ${project.client}: ${project.projectName}`);
+
     const isGifClass = project.kind === "gif" ? "is-gif" : "";
     const badgeText = project.kind === "gif" ? "GIF · LOOP" : project.category;
 
-    article.innerHTML = `
+    link.innerHTML = `
       <div class="card-header">
         <h3 class="card-title text-h3">
           <span class="card-client">${escapeHtml(project.client)}:</span> ${escapeHtml(project.projectName)}
@@ -311,7 +378,8 @@
       <div class="card-media ${isGifClass}">
         <span class="preview-arm" aria-hidden="true"></span>
         <img
-          src="${escapeAttr(mediaSrc)}"
+          class="card-thumb"
+          src="${escapeAttr(project.thumbnailUrl)}"
           alt="${escapeAttr(`${project.client} — ${project.projectName}`)}"
           loading="lazy"
           referrerpolicy="no-referrer"
@@ -326,7 +394,7 @@
       </div>
     `;
 
-    const imgEl = article.querySelector("img");
+    const imgEl = link.querySelector(".card-thumb");
     if (imgEl) {
       let triedFallback = false;
       imgEl.addEventListener("error", () => {
@@ -341,16 +409,8 @@
       });
     }
 
-    const openHandler = () => openLightboxWithList(state.filteredProjects, index);
-    article.addEventListener("click", openHandler);
-    article.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openHandler();
-      }
-    });
-
-    return article;
+    attachHoverVideoPreview(link, project);
+    return link;
   }
 
   function renderWorkGrid() {
@@ -367,9 +427,9 @@
       const isSolo = i + 1 >= projects.length;
       row.dataset.lead = isSolo ? "solo" : ROW_LEADS[rowIndex % ROW_LEADS.length];
 
-      row.appendChild(createCardElement(projects[i], i));
+      row.appendChild(createCardElement(projects[i]));
       if (!isSolo) {
-        row.appendChild(createCardElement(projects[i + 1], i + 1));
+        row.appendChild(createCardElement(projects[i + 1]));
       }
 
       gridEl.appendChild(row);

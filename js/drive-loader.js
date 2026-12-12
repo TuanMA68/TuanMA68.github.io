@@ -114,6 +114,25 @@
       }
     }
 
+  const LOCAL_PREVIEW_IDS = new Set([
+    "1AzXgeTszfkNBnTHL9E9-g80zCdpFh1N8",
+    "1EVbzHWg83ktvcsO9siBOV2W53mvWRyM2",
+    "1FyTURkQMFp0Smyon6h7SyJOfFWIdFHR6",
+    "1HClU_bpakZIqpG7FgET1aMBt80nxn803",
+    "1ieC2DTH9fR5mKSLxY3YE1Hb9_ij-B8Ul",
+    "1Ifn_naZ33vPBLIDixEn0OToMwNyljzbX",
+    "1NYveYz-qug6qza9dsPqbTYoAvs-IbnZS",
+    "1oMTCa88han32TRZOe8E7KMywx5-dHcwU",
+    "1p78GHUSIREjYPikWZD7rS4ff2amBXToB",
+    "1zVLV3Ayo1f0Ya-HKBavZoOsUIDg-nBNU"
+  ]);
+
+  function getHoverPreviewUrl(id, kind) {
+    if (kind === "gif") return `https://lh3.googleusercontent.com/d/${id}`;
+    if (LOCAL_PREVIEW_IDS.has(id)) return `assets/previews/${id}.mp4`;
+    return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+  }
+
     const id = file.id;
     return {
       id,
@@ -130,6 +149,8 @@
       featured: Boolean(file.featured),
       previewUrl: `https://drive.google.com/file/d/${id}/preview`,
       viewUrl: `https://drive.google.com/file/d/${id}/view`,
+      directVideoUrl: `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,
+      hoverPreviewUrl: getHoverPreviewUrl(id, kind),
       thumbnailUrl: `https://lh3.googleusercontent.com/d/${id}=w1000`,
       thumbnailFallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1000`,
       gifUrl: `https://lh3.googleusercontent.com/d/${id}`

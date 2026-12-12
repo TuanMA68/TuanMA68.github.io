@@ -1,0 +1,333 @@
+(function () {
+  const config = window.PORTFOLIO_CONFIG || {};
+  document.getElementById("current-year").textContent = new Date().getFullYear();
+
+  // Mobile Menu
+  const mobileToggle = document.getElementById("mobile-menu-toggle");
+  const mobileMenu = document.getElementById("mobile-menu");
+  if (mobileToggle && mobileMenu) {
+    mobileToggle.addEventListener("click", () => {
+      const open = !mobileMenu.classList.contains("is-open");
+      mobileMenu.classList.toggle("is-open", open);
+      mobileMenu.setAttribute("aria-hidden", String(!open));
+      mobileToggle.setAttribute("aria-expanded", String(open));
+      mobileToggle.textContent = open ? "Close" : "Menu";
+    });
+  }
+
+  // Reveal observer
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.05, rootMargin: "0px 0px -20px 0px" }
+  );
+
+  function observeReveals(root = document) {
+    root.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+  }
+  observeReveals();
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/'/g, "&#39;");
+  }
+
+  function attachHoverPreview(cardEl, project) {
+    const mediaBox = cardEl.querySelector(".card-media");
+    if (!mediaBox) return;
+
+    let videoEl = null;
+    let gifImgEl = null;
+
+    cardEl.addEventListener("mouseenter", () => {
+      mediaBox.classList.add("is-hovering");
+      if (project.kind === "gif") {
+        if (!gifImgEl) {
+          gifImgEl = document.createElement("img");
+          gifImgEl.className = "card-hover-gif";
+          gifImgEl.alt = "";
+          gifImgEl.referrerPolicy = "no-referrer";
+          gifImgEl.addEventListener("load", () => {
+            if (mediaBox.classList.contains("is-hovering")) {
+              mediaBox.classList.add("is-preview-playing");
+            }
+          });
+          gifImgEl.src = project.gifUrl;
+          mediaBox.appendChild(gifImgEl);
+        } else {
+          mediaBox.classList.add("is-preview-playing");
+        }
+        return;
+      }
+
+      if (!videoEl) {
+        videoEl = document.createElement("video");
+        videoEl.className = "card-hover-video";
+        videoEl.muted = true;
+        videoEl.loop = true;
+        videoEl.playsInline = true;
+        videoEl.preload = "auto";
+        videoEl.src = project.hoverPreviewUrl;
+
+        videoEl.addEventListener("playing", () => {
+          if (mediaBox.classList.contains("is-hovering")) {
+            mediaBox.classList.add("is-preview-playing");
+          }
+        });
+        videoEl.addEventListener("error", () => {
+          mediaBox.classList.remove("is-preview-playing");
+        });
+        mediaBox.appendChild(videoEl);
+      }
+
+      videoEl.currentTime = 0;
+      const p = videoEl.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    });
+
+    cardEl.addEventListener("mouseleave", () => {
+      mediaBox.classList.remove("is-hovering", "is-preview-playing");
+      if (videoEl) {
+        videoEl.pause();
+      }
+    });
+  }
+
+  function buildMoreWorkCard(project) {
+    const link = document.createElement("a");
+    link.className = "project-card reveal";
+    link.href = `project.html?id=${encodeURIComponent(project.id)}`;
+    link.setAttribute("aria-label", `View ${project.client}: ${project.projectName}`);
+
+    const isGifClass = project.kind === "gif" ? "is-gif" : "";
+    const badgeText = project.kind === "gif" ? "GIF · LOOP" : project.category;
+
+    link.innerHTML = `
+      <div class="card-header">
+        <h3 class="card-title text-h3">
+          <span class="card-client">${escapeHtml(project.client)}:</span> ${escapeHtml(project.projectName)}
+        </h3>
+        <p class="card-desc text-body">${escapeHtml(project.description)}</p>
+      </div>
+      <div class="card-media ${isGifClass}">
+        <span class="preview-arm" aria-hidden="true"></span>
+        <img
+          class="card-thumb"
+          src="${escapeAttr(project.thumbnailUrl)}"
+          alt="${escapeAttr(`${project.client} — ${project.projectName}`)}"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+        />
+        <span class="preview-veil" aria-hidden="true"></span>
+        <span class="card-play-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="8,5 20,12 8,19" />
+          </svg>
+        </span>
+        <span class="card-badge">${escapeHtml(badgeText)}</span>
+      </div>
+    `;
+
+    const thumb = link.querySelector(".card-thumb");
+    if (thumb) {
+      let triedFallback = false;
+      thumb.addEventListener("error", () => {
+        if (!triedFallback && project.thumbnailFallbackUrl) {
+          triedFallback = true;
+          thumb.src = project.thumbnailFallbackUrl;
+        } else {
+          thumb.style.opacity = "0";
+        }
+      });
+    }
+
+    attachHoverPreview(link, project);
+    return link;
+  }
+
+  function renderProject(project, allProjects) {
+    const fullTitle = `${project.client}: ${project.projectName}`;
+    document.title = `${fullTitle} — TUAN MA`;
+
+    document.getElementById("case-eyebrow").textContent = `${project.client} · ${project.category}`;
+    document.getElementById("case-title").textContent = fullTitle;
+    document.getElementById("case-summary").textContent = project.description;
+
+    // Main 100vw 16:9 Media Stage
+    const stage = document.getElementById("case-media-stage");
+    if (project.kind === "gif") {
+      stage.innerHTML = `
+        <img
+          class="case-stage-gif"
+          src="${escapeAttr(project.gifUrl)}"
+          alt="${escapeAttr(fullTitle)}"
+          referrerpolicy="no-referrer"
+        />
+      `;
+    } else {
+      stage.innerHTML = `
+        <iframe
+          class="case-stage-iframe"
+          src="${escapeAttr(project.previewUrl)}"
+          allow="autoplay; fullscreen"
+          allowfullscreen
+          title="${escapeAttr(fullTitle)}"
+        ></iframe>
+      `;
+    }
+
+    // Related Client Gallery (3-column grid of other assets from the same client)
+    const sameClient = allProjects.filter((p) => p.client === project.client && p.id !== project.id);
+    const gallerySection = document.getElementById("case-gallery-section");
+    const galleryGrid = document.getElementById("case-gallery-grid");
+    const ctaSecond = document.getElementById("case-cta-second");
+
+    if (sameClient.length > 0) {
+      document.getElementById("case-gallery-label").textContent = `More from ${project.client}`;
+      gallerySection.hidden = false;
+      ctaSecond.hidden = false;
+
+      galleryGrid.innerHTML = "";
+      sameClient.slice(0, 6).forEach((item) => {
+        const tile = document.createElement("a");
+        tile.className = "case-gallery-tile";
+        tile.href = `project.html?id=${encodeURIComponent(item.id)}`;
+        tile.setAttribute("aria-label", `Open ${item.projectName}`);
+
+        tile.innerHTML = `
+          <div class="card-media ${item.kind === "gif" ? "is-gif" : ""}">
+            <span class="preview-arm" aria-hidden="true"></span>
+            <img
+              class="card-thumb"
+              src="${escapeAttr(item.thumbnailUrl)}"
+              alt="${escapeAttr(item.projectName)}"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
+            <span class="preview-veil" aria-hidden="true"></span>
+            <span class="card-badge">${escapeHtml(item.projectName)}</span>
+          </div>
+        `;
+
+        const thumb = tile.querySelector(".card-thumb");
+        if (thumb) {
+          let tried = false;
+          thumb.addEventListener("error", () => {
+            if (!tried && item.thumbnailFallbackUrl) {
+              tried = true;
+              thumb.src = item.thumbnailFallbackUrl;
+            } else {
+              thumb.style.opacity = "0";
+            }
+          });
+        }
+
+        attachHoverPreview(tile, item);
+        galleryGrid.appendChild(tile);
+      });
+    }
+
+    // Credits (ravie.co/spotify full-width key-value list)
+    const roleText =
+      project.category === "Motion & VFX"
+        ? "Motion Design, Game VFX & Compositing"
+        : "2D / 3D Game Animation & FX";
+
+    const credits = [
+      { label: "Client", value: project.client },
+      { label: "Project", value: project.projectName },
+      { label: "Discipline", value: project.category },
+      { label: "Role", value: roleText },
+      { label: "Artist", value: "Tuan MA" },
+      { label: "Format", value: project.kind === "gif" ? "Animated GIF Loop" : "MP4 Video" },
+      {
+        label: "Source",
+        html: `<a href="${escapeAttr(project.viewUrl)}" target="_blank" rel="noopener noreferrer" class="link-underline">Open original in Google Drive ↗</a>`
+      }
+    ];
+
+    const creditsList = document.getElementById("credits-list");
+    creditsList.innerHTML = credits
+      .map(
+        (row) => `
+        <div class="credit-row text-body-s">
+          <dt class="text-muted">${escapeHtml(row.label)}</dt>
+          <dd>${row.html ? row.html : escapeHtml(row.value)}</dd>
+        </div>
+      `
+      )
+      .join("");
+
+    // More Work (2-column equal split matching ravie.co/spotify)
+    const moreGrid = document.getElementById("more-work-grid");
+    const others = allProjects.filter((p) => p.id !== project.id && p.client !== project.client);
+    const featuredOthers = others.filter((p) => p.featured);
+    const pool = featuredOthers.length >= 2 ? featuredOthers : others;
+    const picks = pool.slice(0, 2);
+
+    const row = document.createElement("div");
+    row.className = "work-row";
+    row.dataset.lead = "even";
+    picks.forEach((item) => row.appendChild(buildMoreWorkCard(item)));
+    moreGrid.innerHTML = "";
+    moreGrid.appendChild(row);
+
+    observeReveals(document);
+  }
+
+  async function init() {
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get("id");
+
+    try {
+      const { projects, reels } = await window.DrivePortfolio.loadPortfolioProjects(config);
+      const combined = [...reels, ...projects];
+
+      // Also include configured hero reels in lookup
+      const heroMap = (config.heroReels || []).map((r) => ({
+        id: r.fileId,
+        client: r.category,
+        category: r.category,
+        projectName: r.title,
+        description: r.subtitle,
+        kind: "video",
+        previewUrl: `https://drive.google.com/file/d/${r.fileId}/preview`,
+        viewUrl: `https://drive.google.com/file/d/${r.fileId}/view`,
+        hoverPreviewUrl: r.localSrc,
+        thumbnailUrl: `https://lh3.googleusercontent.com/d/${r.fileId}=w1000`,
+        thumbnailFallbackUrl: `https://drive.google.com/thumbnail?id=${r.fileId}&sz=w1000`
+      }));
+
+      const allSearchable = [...heroMap, ...combined];
+      const found =
+        (targetId && allSearchable.find((p) => p.id === targetId)) ||
+        projects.find((p) => p.featured) ||
+        projects[0];
+
+      if (!found) {
+        document.getElementById("case-title").textContent = "Project not found";
+        return;
+      }
+
+      renderProject(found, projects);
+    } catch (err) {
+      console.error("Failed to load project page:", err);
+      document.getElementById("case-title").textContent = "Unable to load project";
+    }
+  }
+
+  init();
+})();
