@@ -25,7 +25,7 @@ window.PORTFOLIO_CONFIG = {
 
   // Cách 1 (Khuyên dùng): Dán link Google Apps Script Web App vào đây để web
   // tự động cập nhật ngay mỗi khi bạn thêm/sửa folder trên Google Drive
-  driveAppsScriptUrl: "",
+  driveAppsScriptUrl: "https://script.google.com/macros/s/AKfycbyuDY-CymAcdJTY-p_TvGwoBYNRENIjZzeLwUynxKPGGXk5zHZFBZCOQP_FOXPPbaxFiA/exec",
 
   // Cách 2 (Tùy chọn): Google Drive API v3 key
   driveApiKey: "",
