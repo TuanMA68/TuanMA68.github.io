@@ -264,9 +264,9 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Alternating Editorial Grid + Hover-to-Load-and-Play Video Previews
+     6. Equal 2-Column Editorial Grid + Hover-to-Load-and-Play Video Previews
      ------------------------------------------------------------------------ */
-  const ROW_LEADS = ["wide", "even", "narrow"];
+  const ROW_LEADS = ["even"];
 
   function getVisibleProjects() {
     const scoped = getCategoryScopedProjects();

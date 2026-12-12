@@ -629,33 +629,22 @@ button {
   text-decoration-thickness: 1px;
 }
 
-/* Alternating 2-column pair rows matching ravie.co */
+/* Uniform 2-column equal-size grid */
 .work-grid {
   display: flex;
   flex-direction: column;
-  gap: 64px;
+  gap: 56px;
 }
 
-.work-row {
+.work-row,
+.work-row[data-lead="wide"],
+.work-row[data-lead="even"],
+.work-row[data-lead="narrow"],
+.work-row[data-lead="solo"] {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
-}
-
-.work-row[data-lead="wide"] {
-  grid-template-columns: 2fr 1fr;
-}
-
-.work-row[data-lead="even"] {
-  grid-template-columns: 1fr 1fr;
-}
-
-.work-row[data-lead="narrow"] {
-  grid-template-columns: 1fr 2fr;
-}
-
-.work-row[data-lead="solo"] {
-  grid-template-columns: minmax(0, 46rem);
 }
 
 /* Project Card: Title & Description ABOVE sharp media frame */
