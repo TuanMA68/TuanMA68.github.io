@@ -19,11 +19,15 @@ window.PORTFOLIO_CONFIG = {
   githubUrl: "https://github.com/TuanMA68",
   location: "Vietnam",
 
-  // Root Google Drive folder containing Animation/ and Motion_VFX/
+  // Root Google Drive folder containing Animation/ and Motion/
   driveFolderId: "1If3FrrYsSSnuJA1UZ4C0iJ1W3CzapoIA",
   driveFolderUrl: "https://drive.google.com/drive/folders/1If3FrrYsSSnuJA1UZ4C0iJ1W3CzapoIA",
 
-  // Optional: Add a Google Drive API v3 key to auto-sync live from Drive
+  // Cách 1 (Khuyên dùng): Dán link Google Apps Script Web App vào đây để web
+  // tự động cập nhật ngay mỗi khi bạn thêm/sửa folder trên Google Drive
+  driveAppsScriptUrl: "",
+
+  // Cách 2 (Tùy chọn): Google Drive API v3 key
   driveApiKey: "",
 
   // Dual autoplaying Hero Reels (web-optimized local MP4s for instant browser autoplay,

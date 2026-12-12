@@ -218,16 +218,33 @@
     return results;
   }
 
+  async function fetchLiveFromAppsScript(scriptUrl) {
+    const res = await fetch(scriptUrl, { redirect: "follow" });
+    if (!res.ok) throw new Error(`Apps Script error: ${res.status}`);
+    const data = await res.json();
+    const files = Array.isArray(data) ? data : data.files || [];
+    return files.filter(isPlayableMedia);
+  }
+
   async function loadPortfolioProjects(config) {
     let rawFiles = [];
     let source = "manifest";
 
-    if (config && config.driveApiKey && config.driveFolderId) {
+    if (config && config.driveAppsScriptUrl) {
+      try {
+        rawFiles = await fetchLiveFromAppsScript(config.driveAppsScriptUrl);
+        source = "live-drive";
+      } catch (err) {
+        console.warn("[DriveLoader] Apps Script sync failed, falling back to data/projects.json:", err);
+      }
+    }
+
+    if (rawFiles.length === 0 && config && config.driveApiKey && config.driveFolderId) {
       try {
         rawFiles = await fetchLiveFromDrive(config.driveFolderId, config.driveApiKey);
         source = "live-drive";
       } catch (err) {
-        console.warn("[DriveLoader] Live Drive sync failed, falling back to data/projects.json:", err);
+        console.warn("[DriveLoader] Live Drive API sync failed, falling back to data/projects.json:", err);
       }
     }
 
@@ -242,6 +259,19 @@
     const parsed = rawFiles.map(parseDriveFile);
     const reels = parsed.filter((p) => p.isReel);
     const projects = parsed.filter((p) => !p.isReel);
+
+    // When live-synced from Drive, automatically feature the first item of each
+    // client folder so newly added folders immediately appear on the homepage.
+    if (source === "live-drive") {
+      const seenClients = new Set();
+      projects.forEach((p) => {
+        const key = `${p.category}::${p.client}`;
+        if (!seenClients.has(key)) {
+          seenClients.add(key);
+          p.featured = true;
+        }
+      });
+    }
 
     // Deduplicate identical fallback titles per client
     const titleCounts = new Map();
