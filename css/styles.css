@@ -360,6 +360,12 @@ button {
   transform: scale(1.04);
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
 .nav-links {
   display: flex;
   align-items: center;
