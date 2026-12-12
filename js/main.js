@@ -331,7 +331,7 @@
   }
 
   function renderCategoryFilters() {
-    const categories = ["All", "Animation", "Motion"];
+    const categories = ["All", "Animation", "Motion", "Tools"];
     categoryFiltersEl.innerHTML = categories
       .map((cat) => {
         const active = cat === state.activeCategory ? "is-active" : "";

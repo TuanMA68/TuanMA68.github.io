@@ -26,6 +26,7 @@
     "13d9sN6S3egzaBfplrL_Sya20WWa4s9fr",
     "18OP8BHO1FCapl4BCx0IVwLYSii8dQfWr",
     "18xI3qMTBYbjZ8SUZw3EqxXhSRiOsO2fF",
+    "1Ah6k7Nm9g-wCUnOCJVZoSZqa8Qy4vzz6",
     "1AzXgeTszfkNBnTHL9E9-g80zCdpFh1N8",
     "1BdML3DjQGHThcixPVPwGrXy8mCF2Jt40",
     "1BqzaKRN1-CqKd7gVy4GTJeVjGTcaezxq",
@@ -98,20 +99,34 @@
   function splitConvention(str) {
     const raw = String(str || "");
     const backslashIdx = raw.indexOf("\\");
-    const slashIdx = raw.indexOf("/");
-    const sepIdx = backslashIdx !== -1 ? backslashIdx : slashIdx;
-    if (sepIdx === -1) {
-      return { name: raw.trim(), desc: "", hasSeparator: false };
+    if (backslashIdx !== -1) {
+      return {
+        name: raw.slice(0, backslashIdx).trim(),
+        desc: raw.slice(backslashIdx + 1).trim(),
+        hasSeparator: true
+      };
     }
-    return {
-      name: raw.slice(0, sepIdx).trim(),
-      desc: raw.slice(sepIdx + 1).trim(),
-      hasSeparator: true
-    };
+    // Only split on "/" if it is not part of a URL (https://...)
+    const withoutUrls = raw.replace(/https?:\/\/\S+/gi, "");
+    if (withoutUrls.includes("/")) {
+      const slashIdx = raw.indexOf("/");
+      return {
+        name: raw.slice(0, slashIdx).trim(),
+        desc: raw.slice(slashIdx + 1).trim(),
+        hasSeparator: true
+      };
+    }
+    return { name: raw.trim(), desc: "", hasSeparator: false };
+  }
+
+  function extractExternalUrl(text) {
+    const m = String(text || "").match(/https?:\/\/[^\s]+/i);
+    return m ? m[0] : "";
   }
 
   function formatCategory(raw) {
     const norm = (raw || "").toLowerCase().replace(/[\s_-]+/g, "");
+    if (norm.includes("tool") || norm.includes("script")) return "Tools";
     if (norm.includes("motion") || norm.includes("vfx")) return "Motion";
     if (norm.includes("animation")) return "Animation";
     return cleanLabel(raw || "Selected");
@@ -171,7 +186,8 @@
       .replace(/^3D animation$/i, "3D Animation")
       .replace(/^UI animation$/i, "UI Animation")
       .replace(/^Wolfoo game$/i, "Wolfoo Game")
-      .replace(/^Card game$/i, "Card Game");
+      .replace(/^Card game$/i, "Card Game")
+      .replace(/^Tools$/i, "AE Tools");
 
     const subFolders = innerPath
       .slice(1)
@@ -203,12 +219,22 @@
         description = folderDescription;
       } else {
         description =
-          category === "Motion"
-            ? `Game motion graphics & visual effects produced for ${client}.`
-            : kind === "gif"
-              ? `Real-time character animation & FX loop for ${client}.`
-              : `Game & character animation showcase for ${client}.`;
+          category === "Tools"
+            ? `After Effects script & workflow tool developed by Tuan MA.`
+            : category === "Motion"
+              ? `Game motion graphics & visual effects produced for ${client}.`
+              : kind === "gif"
+                ? `Real-time character animation & FX loop for ${client}.`
+                : `Game & character animation showcase for ${client}.`;
       }
+    }
+
+    const externalUrl = extractExternalUrl(description) || extractExternalUrl(folderDescription);
+    if (externalUrl && description.trim() === externalUrl) {
+      description =
+        category === "Tools"
+          ? "After Effects script & workflow tool — available on Gumroad."
+          : `Project showcase — ${externalUrl}`;
     }
 
     const id = file.id;
@@ -220,6 +246,7 @@
       client,
       projectName,
       description,
+      externalUrl,
       usedConvention,
       isReel,
       kind,

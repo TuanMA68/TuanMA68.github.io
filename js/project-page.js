@@ -178,6 +178,19 @@
     document.getElementById("case-title").textContent = fullTitle;
     document.getElementById("case-summary").textContent = project.description;
 
+    // Optional external Gumroad / tool link right under summary
+    const existingAction = document.getElementById("case-external-action");
+    if (existingAction) existingAction.remove();
+    const toolUrl =
+      project.externalUrl || (project.category === "Tools" ? config.gumroadUrl : "");
+    if (toolUrl) {
+      const actionWrap = document.createElement("div");
+      actionWrap.id = "case-external-action";
+      actionWrap.style.marginTop = "24px";
+      actionWrap.innerHTML = `<a href="${escapeAttr(toolUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary">Get this tool on Gumroad ↗</a>`;
+      document.getElementById("case-summary").insertAdjacentElement("afterend", actionWrap);
+    }
+
     // Main Media Stage: auto-fit vertical/square videos to exact aspect ratio (no black pillarboxes)
     const stage = document.getElementById("case-media-stage");
     stage.classList.remove("is-fitted");
@@ -293,9 +306,11 @@
 
     // Credits (ravie.co/spotify full-width key-value list)
     const roleText =
-      project.category === "Motion & VFX"
-        ? "Motion Design, Game VFX & Compositing"
-        : "2D / 3D Game Animation & FX";
+      project.category === "Tools"
+        ? "After Effects Scripting & Workflow Tool Development"
+        : project.category === "Motion"
+          ? "Motion Design, Game VFX & Compositing"
+          : "2D / 3D Game Animation & FX";
 
     const credits = [
       { label: "Client", value: project.client },
@@ -303,12 +318,20 @@
       { label: "Discipline", value: project.category },
       { label: "Role", value: roleText },
       { label: "Artist", value: "Tuan MA" },
-      { label: "Format", value: project.kind === "gif" ? "Animated GIF Loop" : "MP4 Video" },
-      {
-        label: "Source",
-        html: `<a href="${escapeAttr(project.viewUrl)}" target="_blank" rel="noopener noreferrer" class="link-underline">Open original in Google Drive ↗</a>`
-      }
+      { label: "Format", value: project.kind === "gif" ? "Animated GIF Loop" : "MP4 Video" }
     ];
+
+    if (toolUrl) {
+      credits.push({
+        label: "Gumroad",
+        html: `<a href="${escapeAttr(toolUrl)}" target="_blank" rel="noopener noreferrer" class="link-underline">View on Gumroad ↗</a>`
+      });
+    }
+
+    credits.push({
+      label: "Source",
+      html: `<a href="${escapeAttr(project.viewUrl)}" target="_blank" rel="noopener noreferrer" class="link-underline">Open original in Google Drive ↗</a>`
+    });
 
     const creditsList = document.getElementById("credits-list");
     creditsList.innerHTML = credits

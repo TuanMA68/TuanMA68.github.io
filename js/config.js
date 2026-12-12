@@ -19,6 +19,7 @@ window.PORTFOLIO_CONFIG = {
   githubUrl: "https://github.com/TuanMA68",
   linkedinUrl: "https://www.linkedin.com/in/tuan-ma-587173173/",
   instagramUrl: "https://www.instagram.com/tuanma8386/",
+  gumroadUrl: "https://matuavie.gumroad.com/",
   location: "Vietnam",
 
   // Root Google Drive folder containing Animation/ and Motion/
