@@ -534,11 +534,15 @@ button {
   color: var(--fg);
   opacity: 0.42;
   white-space: nowrap;
+  cursor: pointer;
   transition: opacity 0.2s ease;
 }
 
 .marquee-item:hover {
-  opacity: 0.9;
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
 }
 
 @keyframes marqueeScroll {

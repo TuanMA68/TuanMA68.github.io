@@ -210,6 +210,12 @@
     return list;
   }
 
+  function getLeadProjectForClient(clientName) {
+    const matches = state.allProjects.filter((p) => p.client === clientName);
+    if (matches.length === 0) return null;
+    return matches.find((p) => p.featured) || matches[0];
+  }
+
   function renderMarquee(clients) {
     const baseItems = clients.length > 0 ? clients : ["Animation", "Motion"];
     const repeated = [];
@@ -218,7 +224,13 @@
     }
 
     const groupHtml = repeated
-      .map((name) => `<span class="marquee-item">${escapeHtml(name)}</span>`)
+      .map((name) => {
+        const lead = getLeadProjectForClient(name);
+        if (lead) {
+          return `<a href="project.html?id=${encodeURIComponent(lead.id)}" class="marquee-item">${escapeHtml(name)}</a>`;
+        }
+        return `<a href="#work" class="marquee-item">${escapeHtml(name)}</a>`;
+      })
       .join("");
 
     marqueeEl.innerHTML = `
