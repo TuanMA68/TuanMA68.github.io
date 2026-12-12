@@ -305,45 +305,60 @@
     }
 
     // Credits (ravie.co/spotify full-width key-value list)
-    const roleText =
-      project.category === "Tools"
-        ? "After Effects Scripting & Workflow Tool Development"
-        : project.category === "Motion"
-          ? "Motion Design, Game VFX & Compositing"
-          : "2D / 3D Game Animation & FX";
+    const tr = (k, vars) => (window.SiteI18n ? window.SiteI18n.t(k, vars) : k);
 
-    const credits = [
-      { label: "Client", value: project.client },
-      { label: "Project", value: project.projectName },
-      { label: "Discipline", value: project.category },
-      { label: "Role", value: roleText },
-      { label: "Artist", value: "Tuan MA" },
-      { label: "Format", value: project.kind === "gif" ? "Animated GIF Loop" : "MP4 Video" }
-    ];
+    function renderLocalizedProjectMeta() {
+      const actionBtn = document.querySelector("#case-external-action a");
+      if (actionBtn) actionBtn.textContent = tr("project.getTool");
 
-    if (toolUrl) {
+      const galleryLabel = document.getElementById("case-gallery-label");
+      if (galleryLabel && sameClient.length > 0) {
+        galleryLabel.textContent = tr("project.moreFrom", { client: project.client });
+      }
+
+      const roleText =
+        project.category === "Tools"
+          ? "After Effects Scripting & Workflow Tool Development"
+          : project.category === "Motion"
+            ? "Motion Design, Game VFX & Compositing"
+            : "2D / 3D Game Animation & FX";
+
+      const credits = [
+        { label: tr("project.credit.client"), value: project.client },
+        { label: tr("project.credit.project"), value: project.projectName },
+        { label: tr("project.credit.discipline"), value: project.category },
+        { label: tr("project.credit.role"), value: roleText },
+        { label: tr("project.credit.artist"), value: "Tuan MA" },
+        { label: tr("project.credit.format"), value: project.kind === "gif" ? tr("project.formatGif") : tr("project.formatMp4") }
+      ];
+
+      if (toolUrl) {
+        credits.push({
+          label: tr("project.credit.gumroad"),
+          html: `<a href="${escapeAttr(toolUrl)}" target="_blank" rel="noopener noreferrer" class="link-underline">${escapeHtml(tr("project.viewGumroad"))}</a>`
+        });
+      }
+
       credits.push({
-        label: "Gumroad",
-        html: `<a href="${escapeAttr(toolUrl)}" target="_blank" rel="noopener noreferrer" class="link-underline">View on Gumroad ↗</a>`
+        label: tr("project.credit.source"),
+        html: `<a href="${escapeAttr(project.viewUrl)}" target="_blank" rel="noopener noreferrer" class="link-underline">${escapeHtml(tr("project.openDrive"))}</a>`
       });
+
+      const creditsList = document.getElementById("credits-list");
+      creditsList.innerHTML = credits
+        .map(
+          (row) => `
+          <div class="credit-row text-body-s">
+            <dt class="text-muted">${escapeHtml(row.label)}</dt>
+            <dd>${row.html ? row.html : escapeHtml(row.value)}</dd>
+          </div>
+        `
+        )
+        .join("");
     }
 
-    credits.push({
-      label: "Source",
-      html: `<a href="${escapeAttr(project.viewUrl)}" target="_blank" rel="noopener noreferrer" class="link-underline">Open original in Google Drive ↗</a>`
-    });
-
-    const creditsList = document.getElementById("credits-list");
-    creditsList.innerHTML = credits
-      .map(
-        (row) => `
-        <div class="credit-row text-body-s">
-          <dt class="text-muted">${escapeHtml(row.label)}</dt>
-          <dd>${row.html ? row.html : escapeHtml(row.value)}</dd>
-        </div>
-      `
-      )
-      .join("");
+    renderLocalizedProjectMeta();
+    window.addEventListener("site-lang-change", renderLocalizedProjectMeta);
 
     // More Work (2-column equal split matching ravie.co/spotify)
     const moreGrid = document.getElementById("more-work-grid");

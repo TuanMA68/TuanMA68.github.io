@@ -30,16 +30,32 @@
       </a>
       <div class="brand-stack">
         <a href="#top" class="brand-name" id="brand-name">TUAN MA</a>
-        <button type="button" class="brand-cv-btn" id="open-cv-btn">My CV</button>
+        <div class="brand-meta-row">
+          <button type="button" class="brand-cv-btn" id="open-cv-btn" data-i18n="brand.cv">My CV</button>
+          <div class="site-lang-switch" aria-label="Switch website language">
+            <button type="button" class="site-lang-label is-active" data-site-lang-label="en">EN</button>
+            <button
+              type="button"
+              class="site-toggle-track"
+              data-site-lang-toggle
+              role="switch"
+              aria-checked="false"
+              aria-label="Toggle website language between English and Vietnamese"
+            >
+              <span class="site-toggle-thumb" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="site-lang-label" data-site-lang-label="vi">VI</button>
+          </div>
+        </div>
       </div>
     </div>
 
     <nav aria-label="Primary navigation">
       <ul class="nav-links" id="desktop-nav">
-        <li><a href="#work" class="nav-link text-nav" data-section="work">Work</a></li>
-        <li><a href="#capabilities" class="nav-link text-nav" data-section="capabilities">Capabilities</a></li>
-        <li><a href="#about" class="nav-link text-nav" data-section="about">About</a></li>
-        <li><a href="#contact" class="nav-link text-nav" data-section="contact">Contact</a></li>
+        <li><a href="#work" class="nav-link text-nav" data-section="work" data-i18n="nav.work">Work</a></li>
+        <li><a href="#capabilities" class="nav-link text-nav" data-section="capabilities" data-i18n="nav.capabilities">Capabilities</a></li>
+        <li><a href="#about" class="nav-link text-nav" data-section="about" data-i18n="nav.about">About</a></li>
+        <li><a href="#contact" class="nav-link text-nav" data-section="contact" data-i18n="nav.contact">Contact</a></li>
       </ul>
     </nav>
 
@@ -49,6 +65,7 @@
       id="mobile-menu-toggle"
       aria-expanded="false"
       aria-controls="mobile-menu"
+      data-i18n="nav.menu"
     >
       Menu
     </button>
@@ -57,10 +74,10 @@
   <!-- Mobile Navigation Drawer -->
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
     <ul class="mobile-menu-list">
-      <li><a href="#work" class="mobile-menu-link">Work</a></li>
-      <li><a href="#capabilities" class="mobile-menu-link">Capabilities</a></li>
-      <li><a href="#about" class="mobile-menu-link">About</a></li>
-      <li><a href="#contact" class="mobile-menu-link">Contact</a></li>
+      <li><a href="#work" class="mobile-menu-link" data-i18n="nav.work">Work</a></li>
+      <li><a href="#capabilities" class="mobile-menu-link" data-i18n="nav.capabilities">Capabilities</a></li>
+      <li><a href="#about" class="mobile-menu-link" data-i18n="nav.about">About</a></li>
+      <li><a href="#contact" class="mobile-menu-link" data-i18n="nav.contact">Contact</a></li>
     </ul>
     <div class="text-body-s text-muted">
       <p>VFX · Motion Design · Game Animation</p>
@@ -95,9 +112,9 @@
             ></video>
             <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-panel-meta">
-              <span class="hero-panel-kicker">01 / Animation</span>
-              <span class="hero-panel-title">Animation Reel</span>
-              <span class="hero-panel-action">Click to watch full screen with sound ↗</span>
+              <span class="hero-panel-kicker" data-i18n="hero.kicker.0">01 / Animation</span>
+              <span class="hero-panel-title" data-i18n="hero.title.0">Animation Reel</span>
+              <span class="hero-panel-action" data-i18n="hero.watch">Click to watch full screen with sound ↗</span>
             </div>
           </div>
 
@@ -123,9 +140,9 @@
             ></video>
             <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-panel-meta">
-              <span class="hero-panel-kicker">02 / Motion &amp; VFX</span>
-              <span class="hero-panel-title">Motion &amp; VFX Reel</span>
-              <span class="hero-panel-action">Click to watch full screen with sound ↗</span>
+              <span class="hero-panel-kicker" data-i18n="hero.kicker.1">02 / Motion &amp; VFX</span>
+              <span class="hero-panel-title" data-i18n="hero.title.1">Motion &amp; VFX Reel</span>
+              <span class="hero-panel-action" data-i18n="hero.watch">Click to watch full screen with sound ↗</span>
             </div>
           </div>
 
@@ -151,9 +168,9 @@
             ></video>
             <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-panel-meta">
-              <span class="hero-panel-kicker">03 / Tools</span>
-              <span class="hero-panel-title">AE Tools Reel</span>
-              <span class="hero-panel-action">Click to watch full screen with sound ↗</span>
+              <span class="hero-panel-kicker" data-i18n="hero.kicker.2">03 / Tools</span>
+              <span class="hero-panel-title" data-i18n="hero.title.2">AE Tools Reel</span>
+              <span class="hero-panel-action" data-i18n="hero.watch">Click to watch full screen with sound ↗</span>
             </div>
           </div>
         </div>
@@ -207,12 +224,12 @@
       </div>
 
       <div class="hero-statement page-x reveal">
-        <h1 class="text-display">
+        <h1 class="text-display" data-i18n="hero.headline">
           VFX, motion design, and game animation built to make every frame impossible to miss.
         </h1>
         <div class="hero-cta-row">
-          <span class="text-body-l text-muted">Have a game or motion project in mind?</span>
-          <a href="#contact" class="btn-primary">Get in touch</a>
+          <span class="text-body-l text-muted" data-i18n="hero.prompt">Have a game or motion project in mind?</span>
+          <a href="#contact" class="btn-primary" data-i18n="hero.cta">Get in touch</a>
         </div>
       </div>
     </section>
@@ -228,9 +245,9 @@
     <section class="work-section page-x" id="work" aria-labelledby="work-heading">
       <div class="work-header">
         <div class="work-header-top">
-          <span class="text-caption text-muted" id="work-heading">Selected work</span>
+          <span class="text-caption text-muted" id="work-heading" data-i18n="work.heading">Selected work</span>
           <div class="category-bar" id="category-filters" role="tablist" aria-label="Filter by discipline">
-            <!-- All | Animation | Motion & VFX -->
+            <!-- All | Animation | Motion | Tools -->
           </div>
         </div>
         <div class="filter-bar" id="client-filters" role="tablist" aria-label="Filter projects by client">
@@ -239,7 +256,7 @@
       </div>
 
       <div class="work-grid" id="work-grid" aria-live="polite">
-        <!-- Alternating 2fr/1fr, 1fr/1fr, 1fr/2fr editorial rows rendered by main.js -->
+        <!-- Equal 2-column rows rendered progressively by main.js -->
       </div>
 
       <div class="work-footer-actions" id="work-footer-actions">
@@ -252,6 +269,7 @@
             target="_blank"
             rel="noopener noreferrer"
             class="text-caption link-underline"
+            data-i18n="work.gumroadLink"
           >
             After Effects Scripts on Gumroad ↗
           </a>
@@ -260,6 +278,7 @@
             target="_blank"
             rel="noopener noreferrer"
             class="text-caption link-underline"
+            data-i18n="work.driveLink"
           >
             Open Google Drive Archive ↗
           </a>
@@ -269,36 +288,36 @@
 
     <!-- Capabilities Section -->
     <section class="capabilities-section page-x" id="capabilities" aria-labelledby="capabilities-heading">
-      <p class="text-caption text-muted section-kicker">Capabilities</p>
-      <h2 class="text-h1 capabilities-intro reveal" id="capabilities-heading">
+      <p class="text-caption text-muted section-kicker" data-i18n="cap.kicker">Capabilities</p>
+      <h2 class="text-h1 capabilities-intro reveal" id="capabilities-heading" data-i18n="cap.heading">
         Motion systems, real-time effects, and custom After Effects tools engineered for production.
       </h2>
 
       <div class="capabilities-grid">
         <article class="capability-col reveal">
-          <h3 class="text-h3">Game VFX</h3>
-          <p class="text-body">
+          <h3 class="text-h3" data-i18n="cap.vfx.title">Game VFX</h3>
+          <p class="text-body" data-i18n="cap.vfx.desc">
             High-impact visual effects that communicate gameplay clarity, weight, and spectacle at locked framerates.
           </p>
           <ul class="capability-list">
-            <li>Combat &amp; Skill Effects</li>
-            <li>2D Frame-by-Frame FX</li>
-            <li>Particle Systems &amp; Shaders</li>
-            <li>UI &amp; Reward Celebration FX</li>
+            <li data-i18n="cap.vfx.1">Combat &amp; Skill Effects</li>
+            <li data-i18n="cap.vfx.2">2D Frame-by-Frame FX</li>
+            <li data-i18n="cap.vfx.3">Particle Systems &amp; Shaders</li>
+            <li data-i18n="cap.vfx.4">UI &amp; Reward Celebration FX</li>
           </ul>
         </article>
 
         <article class="capability-col reveal">
-          <h3 class="text-h3">Motion &amp; AE Tools</h3>
-          <p class="text-body">
+          <h3 class="text-h3" data-i18n="cap.motion.title">Motion &amp; AE Tools</h3>
+          <p class="text-body" data-i18n="cap.motion.desc">
             Scroll-stopping game trailers, social campaigns, and custom After Effects scripts built to accelerate production pipelines.
           </p>
           <ul class="capability-list">
-            <li>Game Marketing Trailers</li>
-            <li>9:16 Social &amp; Playable Ads</li>
-            <li>Custom After Effects Scripts</li>
+            <li data-i18n="cap.motion.1">Game Marketing Trailers</li>
+            <li data-i18n="cap.motion.2">9:16 Social &amp; Playable Ads</li>
+            <li data-i18n="cap.motion.3">Custom After Effects Scripts</li>
             <li>
-              <a href="https://matuavie.gumroad.com/" target="_blank" rel="noopener noreferrer" class="link-underline">
+              <a href="https://matuavie.gumroad.com/" target="_blank" rel="noopener noreferrer" class="link-underline" data-i18n="cap.motion.4">
                 Browse AE Tools on Gumroad ↗
               </a>
             </li>
@@ -306,15 +325,15 @@
         </article>
 
         <article class="capability-col reveal">
-          <h3 class="text-h3">Game Animation</h3>
-          <p class="text-body">
+          <h3 class="text-h3" data-i18n="cap.anim.title">Game Animation</h3>
+          <p class="text-body" data-i18n="cap.anim.desc">
             Expressive character and creature motion built with clean silhouettes, snappy timing, and production-ready rigs.
           </p>
           <ul class="capability-list">
-            <li>Idle, Attack &amp; Combo Cycles</li>
-            <li>2D Rigging &amp; Spine Animation</li>
-            <li>Mascot &amp; Creature Loops</li>
-            <li>In-Engine Integration Support</li>
+            <li data-i18n="cap.anim.1">Idle, Attack &amp; Combo Cycles</li>
+            <li data-i18n="cap.anim.2">2D Rigging &amp; Spine Animation</li>
+            <li data-i18n="cap.anim.3">Mascot &amp; Creature Loops</li>
+            <li data-i18n="cap.anim.4">In-Engine Integration Support</li>
           </ul>
         </article>
       </div>
@@ -322,32 +341,32 @@
 
     <!-- About Section -->
     <section class="about-section page-x" id="about" aria-labelledby="about-heading">
-      <p class="text-caption text-muted section-kicker">About</p>
+      <p class="text-caption text-muted section-kicker" data-i18n="about.kicker">About</p>
       <div class="about-grid">
-        <h2 class="text-h2 reveal" id="about-heading">
+        <h2 class="text-h2 reveal" id="about-heading" data-i18n="about.heading">
           Independent VFX Designer, Motion Designer, and Game Animator partnering with studios and game teams.
         </h2>
 
         <div class="about-copy reveal">
-          <p class="text-body text-muted">
+          <p class="text-body text-muted" data-i18n="about.p1">
             I specialize in bringing game worlds to life — from punchy combat VFX and looping character animations to high-converting social media trailers and animated key art.
           </p>
-          <p class="text-body text-muted">
+          <p class="text-body text-muted" data-i18n="about.p2">
             Every project in this portfolio is streamed directly from my Google Drive production archive, organized by client folder and project brief so new reels and loops stay up to date.
           </p>
 
           <div class="about-stats">
             <div>
               <div class="stat-value" id="stat-projects">—</div>
-              <div class="stat-label">Published Assets</div>
+              <div class="stat-label" data-i18n="about.stat1">Published Assets</div>
             </div>
             <div>
               <div class="stat-value" id="stat-clients">—</div>
-              <div class="stat-label">Client Folders</div>
+              <div class="stat-label" data-i18n="about.stat2">Client Folders</div>
             </div>
             <div>
               <div class="stat-value">VFX · 2D</div>
-              <div class="stat-label">Core Focus</div>
+              <div class="stat-label" data-i18n="about.stat3">Core Focus</div>
             </div>
           </div>
         </div>
@@ -356,10 +375,10 @@
 
     <!-- Pre-Footer CTA -->
     <section class="prefooter-cta page-x reveal" id="contact" aria-labelledby="contact-heading">
-      <h2 class="text-h2" id="contact-heading">
+      <h2 class="text-h2" id="contact-heading" data-i18n="contact.heading">
         Have a game or motion project in mind? I'd love to learn more. Need VFX or animation that stands out on social and in-game? Let's talk.
       </h2>
-      <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="btn-primary">
+      <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="btn-primary" data-i18n="contact.cta">
         Chat With Me
       </a>
     </section>
@@ -369,28 +388,28 @@
   <footer class="site-footer page-x">
     <div class="footer-grid">
       <div>
-        <p class="text-caption text-muted footer-col-label">Direct Contact</p>
-        <p class="text-h2">Vietnam<br />Worldwide Remote</p>
+        <p class="text-caption text-muted footer-col-label" data-i18n="footer.direct">Direct Contact</p>
+        <p class="text-h2" data-i18n-html="footer.location">Vietnam<br />Worldwide Remote</p>
         <div class="footer-contact-links text-body-l">
           <a href="mailto:matuan2098@gmail.com" class="link-underline">matuan2098@gmail.com</a>
         </div>
-        <p class="text-body-s footer-hours">Available for studio contracts &amp; freelance</p>
+        <p class="text-body-s footer-hours" data-i18n="footer.availability">Available for studio contracts &amp; freelance</p>
       </div>
 
       <div>
-        <p class="text-caption text-muted footer-col-label">Built for</p>
+        <p class="text-caption text-muted footer-col-label" data-i18n="footer.builtFor">Built for</p>
         <ul class="opacity-stack text-h2">
-          <li>Game Studios</li>
-          <li>Marketing Teams</li>
-          <li>Indie Developers</li>
-          <li>Creative Agencies</li>
+          <li data-i18n="footer.built1">Game Studios</li>
+          <li data-i18n="footer.built2">Marketing Teams</li>
+          <li data-i18n="footer.built3">Indie Developers</li>
+          <li data-i18n="footer.built4">Creative Agencies</li>
         </ul>
       </div>
 
       <div>
         <ul class="footer-right-links text-body-l">
           <li>
-            <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="link-underline is-primary">
+            <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="link-underline is-primary" data-i18n="footer.start">
               Start a project
             </a>
           </li>
@@ -400,6 +419,7 @@
               target="_blank"
               rel="noopener noreferrer"
               class="link-underline"
+              data-i18n="footer.gumroad"
             >
               Gumroad (AE Scripts)
             </a>
@@ -431,7 +451,7 @@
           </li>
           <li>
             <a
-              href="https://drive.google.com/drive/folders/1C_W38FLM1mhPtvthJ7Z8APwktRCrh8Fs"
+              href="https://drive.google.com/drive/folders/1If3FrrYsSSnuJA1UZ4C0iJ1W3CzapoIA"
               target="_blank"
               rel="noopener noreferrer"
               class="link-underline"
@@ -440,19 +460,19 @@
             </a>
           </li>
           <li>
-            <a href="#top" class="link-underline">Back to top ↑</a>
+            <a href="#top" class="link-underline" data-i18n="footer.top">Back to top ↑</a>
           </li>
         </ul>
       </div>
     </div>
 
     <div class="footer-bottom text-caption">
-      <span>© <span id="current-year"></span> TUAN MA. All rights reserved.</span>
-      <span id="sync-status">Synced with Google Drive Portfolio</span>
+      <span>© <span id="current-year"></span> <span data-i18n="footer.rights">TUAN MA. All rights reserved.</span></span>
+      <span id="sync-status" data-i18n="footer.syncedStatic">Synced with Google Drive (Animation, Motion &amp; Tools)</span>
     </div>
   </footer>
 
-  <!-- Full-Screen Cinema Lightbox -->
+  <!-- Full-Screen Cinema Lightbox (fallback) -->
   <div
     class="lightbox"
     id="lightbox"
@@ -497,6 +517,7 @@
   </div>
 
   <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/drive-loader.js"></script>
   <script src="js/cv-modal.js"></script>
   <script src="js/main.js"></script>

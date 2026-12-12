@@ -136,7 +136,11 @@
 
   function openModal() {
     buildModal();
-    setLanguage("en"); // Always default to English (_EN) when opening
+    const preferredLang = window.SiteI18n ? window.SiteI18n.getLang() : "en";
+    setLanguage(preferredLang);
+    if (window.SiteI18n && downloadLinkEl) {
+      downloadLinkEl.textContent = window.SiteI18n.t("cv.download");
+    }
     modalEl.classList.add("is-open");
     modalEl.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";

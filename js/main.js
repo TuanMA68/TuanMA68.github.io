@@ -393,7 +393,8 @@
     categoryFiltersEl.innerHTML = categories
       .map((cat) => {
         const active = cat === state.activeCategory ? "is-active" : "";
-        return `<button type="button" class="category-btn ${active}" role="tab" aria-selected="${cat === state.activeCategory}" data-category="${escapeAttr(cat)}">${escapeHtml(cat)}</button>`;
+        const label = cat === "All" && window.SiteI18n ? window.SiteI18n.t("work.all") : cat;
+        return `<button type="button" class="category-btn ${active}" role="tab" aria-selected="${cat === state.activeCategory}" data-category="${escapeAttr(cat)}">${escapeHtml(label)}</button>`;
       })
       .join("");
 
@@ -422,7 +423,8 @@
     clientFiltersEl.innerHTML = tabs
       .map((client) => {
         const active = client === state.activeClient ? "is-active" : "";
-        return `<button type="button" class="filter-btn ${active}" role="tab" aria-selected="${client === state.activeClient}" data-client="${escapeAttr(client)}">${escapeHtml(client)}</button>`;
+        const label = client === "All" && window.SiteI18n ? window.SiteI18n.t("work.all") : client;
+        return `<button type="button" class="filter-btn ${active}" role="tab" aria-selected="${client === state.activeClient}" data-client="${escapeAttr(client)}">${escapeHtml(label)}</button>`;
       })
       .join("");
 
@@ -692,8 +694,8 @@
     if (totalCount > 12) {
       toggleAllBtn.hidden = false;
       toggleAllBtn.textContent = state.showAllInAllTab
-        ? "Show fewer works"
-        : `View all works (${totalCount})`;
+        ? t("work.showFewer")
+        : t("work.viewAll", { n: totalCount });
     } else {
       toggleAllBtn.hidden = true;
     }
@@ -778,17 +780,22 @@
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
+  function t(key, vars) {
+    return window.SiteI18n ? window.SiteI18n.t(key, vars) : key;
+  }
+
+  let lastPortfolioSource = "manifest";
+
   function applyPortfolioData({ projects, reels, source }) {
     state.allProjects = projects;
+    lastPortfolioSource = source;
     syncHeroReelsFromDrive(reels);
     const clients = getUniqueClients(projects);
     if (statProjects) statProjects.textContent = String(projects.length);
     if (statClients) statClients.textContent = String(clients.length);
     if (syncStatus) {
       syncStatus.textContent =
-        source === "live-drive"
-          ? "Live-synced with Google Drive"
-          : "Synced with Google Drive (Animation, Motion & Tools)";
+        source === "live-drive" ? t("footer.syncedLive") : t("footer.syncedStatic");
     }
 
     renderMarquee(clients);
@@ -796,6 +803,23 @@
     renderClientFilters();
     renderWorkGrid();
   }
+
+  window.addEventListener("site-lang-change", () => {
+    if (syncStatus) {
+      syncStatus.textContent =
+        lastPortfolioSource === "live-drive" ? t("footer.syncedLive") : t("footer.syncedStatic");
+    }
+    if (state.allProjects.length > 0) {
+      renderCategoryFilters();
+      renderClientFilters();
+      const totalCount = getTotalScopedCount();
+      if (toggleAllBtn && !toggleAllBtn.hidden) {
+        toggleAllBtn.textContent = state.showAllInAllTab
+          ? t("work.showFewer")
+          : t("work.viewAll", { n: totalCount });
+      }
+    }
+  });
 
   async function init() {
     try {

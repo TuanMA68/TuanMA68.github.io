@@ -30,16 +30,32 @@
       </a>
       <div class="brand-stack">
         <a href="index.html" class="brand-name">TUAN MA</a>
-        <button type="button" class="brand-cv-btn" id="open-cv-btn">My CV</button>
+        <div class="brand-meta-row">
+          <button type="button" class="brand-cv-btn" id="open-cv-btn" data-i18n="brand.cv">My CV</button>
+          <div class="site-lang-switch" aria-label="Switch website language">
+            <button type="button" class="site-lang-label is-active" data-site-lang-label="en">EN</button>
+            <button
+              type="button"
+              class="site-toggle-track"
+              data-site-lang-toggle
+              role="switch"
+              aria-checked="false"
+              aria-label="Toggle website language between English and Vietnamese"
+            >
+              <span class="site-toggle-thumb" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="site-lang-label" data-site-lang-label="vi">VI</button>
+          </div>
+        </div>
       </div>
     </div>
 
     <nav aria-label="Primary navigation">
       <ul class="nav-links" id="desktop-nav">
-        <li><a href="index.html#work" class="nav-link text-nav is-active">Work</a></li>
-        <li><a href="index.html#capabilities" class="nav-link text-nav">Capabilities</a></li>
-        <li><a href="index.html#about" class="nav-link text-nav">About</a></li>
-        <li><a href="index.html#contact" class="nav-link text-nav">Contact</a></li>
+        <li><a href="index.html#work" class="nav-link text-nav is-active" data-i18n="nav.work">Work</a></li>
+        <li><a href="index.html#capabilities" class="nav-link text-nav" data-i18n="nav.capabilities">Capabilities</a></li>
+        <li><a href="index.html#about" class="nav-link text-nav" data-i18n="nav.about">About</a></li>
+        <li><a href="index.html#contact" class="nav-link text-nav" data-i18n="nav.contact">Contact</a></li>
       </ul>
     </nav>
 
@@ -49,6 +65,7 @@
       id="mobile-menu-toggle"
       aria-expanded="false"
       aria-controls="mobile-menu"
+      data-i18n="nav.menu"
     >
       Menu
     </button>
@@ -57,10 +74,10 @@
   <!-- Mobile Navigation Drawer -->
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
     <ul class="mobile-menu-list">
-      <li><a href="index.html#work" class="mobile-menu-link">Work</a></li>
-      <li><a href="index.html#capabilities" class="mobile-menu-link">Capabilities</a></li>
-      <li><a href="index.html#about" class="mobile-menu-link">About</a></li>
-      <li><a href="index.html#contact" class="mobile-menu-link">Contact</a></li>
+      <li><a href="index.html#work" class="mobile-menu-link" data-i18n="nav.work">Work</a></li>
+      <li><a href="index.html#capabilities" class="mobile-menu-link" data-i18n="nav.capabilities">Capabilities</a></li>
+      <li><a href="index.html#about" class="mobile-menu-link" data-i18n="nav.about">About</a></li>
+      <li><a href="index.html#contact" class="mobile-menu-link" data-i18n="nav.contact">Contact</a></li>
     </ul>
     <div class="text-body-s text-muted">
       <p>VFX · Motion Design · Game Animation</p>
@@ -77,7 +94,7 @@
         <p class="text-body-l case-summary" id="case-summary"></p>
       </header>
 
-      <!-- 2. Full-Bleed 100vw 16:9 Main Video / Media Stage -->
+      <!-- 2. Full-Bleed 100vw Main Video / Media Stage -->
       <div class="case-hero-media">
         <figure class="case-media-figure">
           <div class="case-media-stage" id="case-media-stage">
@@ -88,41 +105,41 @@
 
       <!-- 3. Inline CTA Block #1 -->
       <section class="case-block page-x reveal" aria-label="Project inquiry">
-        <p class="text-caption text-muted">Have a project in mind?</p>
+        <p class="text-caption text-muted" data-i18n="project.inquiryPrompt">Have a project in mind?</p>
         <p class="case-cta-link">
-          <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="text-body-l link-underline">
+          <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="text-body-l link-underline" data-i18n="project.inquiryCta">
             Start a conversation →
           </a>
         </p>
       </section>
 
-      <!-- 4. Related Client Stills / Shots Gallery (3-column 16:9 grid, shown when client has multiple assets) -->
+      <!-- 4. Related Client Stills / Shots Gallery -->
       <section class="case-gallery-section page-x reveal" id="case-gallery-section" hidden aria-label="More from this client">
         <p class="text-caption text-muted case-section-label" id="case-gallery-label">More from this client</p>
         <div class="case-gallery-grid" id="case-gallery-grid"></div>
       </section>
 
-      <!-- 5. Inline CTA Block #2 (shown when gallery is present) -->
+      <!-- 5. Inline CTA Block #2 -->
       <section class="case-block page-x reveal" id="case-cta-second" hidden aria-label="Project inquiry">
-        <p class="text-caption text-muted">Have a project in mind?</p>
+        <p class="text-caption text-muted" data-i18n="project.inquiryPrompt">Have a project in mind?</p>
         <p class="case-cta-link">
-          <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="text-body-l link-underline">
+          <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="text-body-l link-underline" data-i18n="project.inquiryCta">
             Start a conversation →
           </a>
         </p>
       </section>
 
-      <!-- 6. Credits & Specs Section (ravie.co/spotify full-width key-value rows) -->
+      <!-- 6. Credits & Specs Section -->
       <section class="case-block page-x reveal" aria-labelledby="credits-heading">
-        <h2 class="text-caption text-muted" id="credits-heading">Credits</h2>
+        <h2 class="text-caption text-muted" id="credits-heading" data-i18n="project.credits">Credits</h2>
         <dl class="credits-list" id="credits-list">
           <!-- Populated dynamically -->
         </dl>
       </section>
 
-      <!-- 7. More Work Section (2-column equal split matching ravie.co/spotify) -->
+      <!-- 7. More Work Section -->
       <section class="case-block case-more-work page-x reveal" aria-labelledby="more-work-heading">
-        <h2 class="text-caption text-muted" id="more-work-heading">More work</h2>
+        <h2 class="text-caption text-muted" id="more-work-heading" data-i18n="project.moreWork">More work</h2>
         <div class="work-grid case-more-grid" id="more-work-grid">
           <!-- 2 equal-width cards rendered by project-page.js -->
         </div>
@@ -134,28 +151,28 @@
   <footer class="site-footer page-x">
     <div class="footer-grid">
       <div>
-        <p class="text-caption text-muted footer-col-label">Direct Contact</p>
-        <p class="text-h2">Vietnam<br />Worldwide Remote</p>
+        <p class="text-caption text-muted footer-col-label" data-i18n="footer.direct">Direct Contact</p>
+        <p class="text-h2" data-i18n-html="footer.location">Vietnam<br />Worldwide Remote</p>
         <div class="footer-contact-links text-body-l">
           <a href="mailto:matuan2098@gmail.com" class="link-underline">matuan2098@gmail.com</a>
         </div>
-        <p class="text-body-s footer-hours">Available for studio contracts &amp; freelance</p>
+        <p class="text-body-s footer-hours" data-i18n="footer.availability">Available for studio contracts &amp; freelance</p>
       </div>
 
       <div>
-        <p class="text-caption text-muted footer-col-label">Built for</p>
+        <p class="text-caption text-muted footer-col-label" data-i18n="footer.builtFor">Built for</p>
         <ul class="opacity-stack text-h2">
-          <li>Game Studios</li>
-          <li>Marketing Teams</li>
-          <li>Indie Developers</li>
-          <li>Creative Agencies</li>
+          <li data-i18n="footer.built1">Game Studios</li>
+          <li data-i18n="footer.built2">Marketing Teams</li>
+          <li data-i18n="footer.built3">Indie Developers</li>
+          <li data-i18n="footer.built4">Creative Agencies</li>
         </ul>
       </div>
 
       <div>
         <ul class="footer-right-links text-body-l">
           <li>
-            <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="link-underline is-primary">
+            <a href="mailto:matuan2098@gmail.com?subject=Project%20Inquiry" class="link-underline is-primary" data-i18n="footer.start">
               Start a project
             </a>
           </li>
@@ -165,6 +182,7 @@
               target="_blank"
               rel="noopener noreferrer"
               class="link-underline"
+              data-i18n="footer.gumroad"
             >
               Gumroad (AE Scripts)
             </a>
@@ -205,19 +223,20 @@
             </a>
           </li>
           <li>
-            <a href="index.html#work" class="link-underline">All work →</a>
+            <a href="index.html#work" class="link-underline" data-i18n="footer.allWork">All work →</a>
           </li>
         </ul>
       </div>
     </div>
 
     <div class="footer-bottom text-caption">
-      <span>© <span id="current-year"></span> TUAN MA. All rights reserved.</span>
-      <span>Synced with Google Drive (Animation &amp; Motion_VFX)</span>
+      <span>© <span id="current-year"></span> <span data-i18n="footer.rights">TUAN MA. All rights reserved.</span></span>
+      <span data-i18n="footer.syncedStatic">Synced with Google Drive (Animation, Motion &amp; Tools)</span>
     </div>
   </footer>
 
   <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/drive-loader.js"></script>
   <script src="js/cv-modal.js"></script>
   <script src="js/project-page.js"></script>
