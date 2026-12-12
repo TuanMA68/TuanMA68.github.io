@@ -160,9 +160,20 @@
     return fixed.charAt(0).toUpperCase() + fixed.slice(1);
   }
 
+  const LOCAL_REEL_IDS = new Set([
+    "1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ",
+    "1UbHHPtYDWLK1-1NOBzA8lUb65yJofm-4",
+    "1X6JWsRlZ1AP3lCKtbE94eNf8DV8PCqvt"
+  ]);
+
   function getHoverPreviewUrl(id, kind) {
     if (kind === "gif") return `https://lh3.googleusercontent.com/d/${id}`;
     if (LOCAL_PREVIEW_IDS.has(id)) return `assets/previews/${id}.mp4`;
+    return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+  }
+
+  function getReelVideoUrl(id) {
+    if (LOCAL_REEL_IDS.has(id)) return `assets/reels/${id}.mp4`;
     return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
   }
 
@@ -173,7 +184,10 @@
 
     const baseName = stripExtension(file.name || "");
     const kind = getMediaKind(file);
-    const isReel = isReelFilename(baseName);
+    // Rule: Any video placed directly inside a top-level folder (Animation/, Motion/, Tools/)
+    // is automatically treated as that folder's Hero Reel!
+    const isTopLevelDirectVideo = path.length === 1 && kind === "video";
+    const isReel = isTopLevelDirectVideo || isReelFilename(baseName);
 
     // Extract client folder & optional folder-level description ("Client\Description")
     const innerPath = path.slice(1).filter((seg) => !WRAPPER_FOLDERS.has(seg.toLowerCase().trim()));
@@ -255,6 +269,7 @@
       previewUrl: `https://drive.google.com/file/d/${id}/preview`,
       viewUrl: `https://drive.google.com/file/d/${id}/view`,
       directVideoUrl: `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,
+      reelVideoUrl: getReelVideoUrl(id),
       hoverPreviewUrl: getHoverPreviewUrl(id, kind),
       thumbnailUrl: `https://lh3.googleusercontent.com/d/${id}=w1600`,
       thumbnailFallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1600`,

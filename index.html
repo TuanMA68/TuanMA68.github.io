@@ -64,23 +64,24 @@
   </div>
 
   <main id="top">
-    <!-- Hero Full-Bleed Dual Autoplay Reels + Statement -->
+    <!-- Hero Full-Bleed 3-Way Autoplay Reels + Statement -->
     <section class="hero-section" aria-label="Showreels">
       <div class="hero-reel" id="hero-reel">
-        <div class="hero-dual-grid" id="hero-dual-grid">
-          <!-- Left: Animation Reel (autoplays muted & looped) -->
+        <div class="hero-triple-grid" id="hero-triple-grid">
+          <!-- 01: Animation Reel -->
           <div
             class="hero-reel-panel"
-            id="hero-panel-left"
+            id="hero-panel-0"
             role="button"
             tabindex="0"
+            data-reel-category="Animation"
             data-reel-index="0"
             aria-label="Watch Animation Reel with sound"
           >
             <video
               class="hero-reel-video"
-              src="assets/reels/animation-reel.mp4"
-              poster="https://drive.google.com/thumbnail?id=1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ&sz=w1600"
+              src="assets/reels/1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ.mp4"
+              poster="https://lh3.googleusercontent.com/d/1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ=w1600"
               autoplay
               muted
               loop
@@ -95,19 +96,20 @@
             </div>
           </div>
 
-          <!-- Right: Motion & VFX Reel (autoplays muted & looped) -->
+          <!-- 02: Motion & VFX Reel -->
           <div
             class="hero-reel-panel"
-            id="hero-panel-right"
+            id="hero-panel-1"
             role="button"
             tabindex="0"
+            data-reel-category="Motion"
             data-reel-index="1"
             aria-label="Watch Motion & VFX Reel with sound"
           >
             <video
               class="hero-reel-video"
-              src="assets/reels/motion-reel.mp4"
-              poster="https://drive.google.com/thumbnail?id=1vZhruQvUV67Q-n-ewTtCrBf_FryWOZBm&sz=w1600"
+              src="assets/reels/1UbHHPtYDWLK1-1NOBzA8lUb65yJofm-4.mp4"
+              poster="https://lh3.googleusercontent.com/d/1UbHHPtYDWLK1-1NOBzA8lUb65yJofm-4=w1600"
               autoplay
               muted
               loop
@@ -121,18 +123,63 @@
               <span class="hero-panel-action">Click to watch full screen with sound ↗</span>
             </div>
           </div>
+
+          <!-- 03: AE Tools Reel -->
+          <div
+            class="hero-reel-panel"
+            id="hero-panel-2"
+            role="button"
+            tabindex="0"
+            data-reel-category="Tools"
+            data-reel-index="2"
+            aria-label="Watch AE Tools Reel with sound"
+          >
+            <video
+              class="hero-reel-video"
+              src="assets/reels/1X6JWsRlZ1AP3lCKtbE94eNf8DV8PCqvt.mp4"
+              poster="https://lh3.googleusercontent.com/d/1X6JWsRlZ1AP3lCKtbE94eNf8DV8PCqvt=w1600"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+            ></video>
+            <div class="hero-scrim" aria-hidden="true"></div>
+            <div class="hero-panel-meta">
+              <span class="hero-panel-kicker">03 / Tools</span>
+              <span class="hero-panel-title">AE Tools Reel</span>
+              <span class="hero-panel-action">Click to watch full screen with sound ↗</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Draggable Split Divider -->
+        <!-- Draggable Split Divider 1 (between Animation & Motion) -->
         <div
-          class="hero-divider"
-          id="hero-divider"
+          class="hero-divider hero-divider-1"
+          id="hero-divider-1"
           role="separator"
           aria-orientation="vertical"
           aria-label="Drag to resize Animation and Motion reels"
-          aria-valuemin="15"
-          aria-valuemax="85"
-          aria-valuenow="50"
+          aria-valuemin="12"
+          aria-valuemax="76"
+          aria-valuenow="33"
+          tabindex="0"
+          title="Drag to resize · Double-click to reset"
+        >
+          <span class="hero-divider-line" aria-hidden="true"></span>
+          <span class="hero-divider-pill" aria-hidden="true"></span>
+        </div>
+
+        <!-- Draggable Split Divider 2 (between Motion & Tools) -->
+        <div
+          class="hero-divider hero-divider-2"
+          id="hero-divider-2"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Drag to resize Motion and Tools reels"
+          aria-valuemin="24"
+          aria-valuemax="88"
+          aria-valuenow="67"
           tabindex="0"
           title="Drag to resize · Double-click to reset"
         >

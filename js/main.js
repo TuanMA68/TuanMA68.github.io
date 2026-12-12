@@ -159,103 +159,161 @@
     heroVisibilityObserver.observe(heroReel);
   }
 
-  // Draggable Split Divider between the 2 Hero Reels
-  const heroDivider = document.getElementById("hero-divider");
-  const heroPanelLeft = document.getElementById("hero-panel-left");
-  const heroPanelRight = document.getElementById("hero-panel-right");
-  let heroSplitPct = 50;
-  let isDraggingSplit = false;
+  // 2 Draggable Split Dividers for the 3 Hero Reels (with progressive edge resistance)
+  const heroDivider1 = document.getElementById("hero-divider-1");
+  const heroDivider2 = document.getElementById("hero-divider-2");
+  const heroPanelEls = [
+    document.getElementById("hero-panel-0"),
+    document.getElementById("hero-panel-1"),
+    document.getElementById("hero-panel-2")
+  ];
+
+  // Live reel IDs mapped by category (auto-updated whenever Drive direct videos change)
+  const activeHeroReelIds = {
+    Animation: (config.heroReels && config.heroReels[0] && config.heroReels[0].fileId) || "",
+    Motion: (config.heroReels && config.heroReels[1] && config.heroReels[1].fileId) || "",
+    Tools: (config.heroReels && config.heroReels[2] && config.heroReels[2].fileId) || ""
+  };
+
+  let split1 = 33.33;
+  let split2 = 66.67;
+  let activeDividerIndex = 0; // 1 or 2
   let suppressNextPanelClick = false;
 
-  function applyHeroSplit(pct) {
-    heroSplitPct = Math.min(86, Math.max(14, pct));
-    heroReel.style.setProperty("--hero-split", `${heroSplitPct.toFixed(2)}%`);
-    if (heroDivider) {
-      heroDivider.setAttribute("aria-valuenow", String(Math.round(heroSplitPct)));
-    }
-    if (heroPanelLeft) heroPanelLeft.classList.toggle("is-narrow", heroSplitPct < 24);
-    if (heroPanelRight) heroPanelRight.classList.toggle("is-narrow", 100 - heroSplitPct < 24);
+  function applyThreeWaySplit(s1, s2) {
+    split1 = Math.min(76, Math.max(12, s1));
+    split2 = Math.min(88, Math.max(split1 + 12, s2));
+
+    heroReel.style.setProperty("--split-1", `${split1.toFixed(2)}%`);
+    heroReel.style.setProperty("--split-2", `${split2.toFixed(2)}%`);
+
+    if (heroDivider1) heroDivider1.setAttribute("aria-valuenow", String(Math.round(split1)));
+    if (heroDivider2) heroDivider2.setAttribute("aria-valuenow", String(Math.round(split2)));
+
+    const widths = [split1, split2 - split1, 100 - split2];
+    heroPanelEls.forEach((el, idx) => {
+      if (el) el.classList.toggle("is-narrow", widths[idx] < 19);
+    });
   }
 
-  // Smooth progressive resistance when approaching left/right boundaries
-  function applyEdgeResistance(rawPct) {
-    const softMin = 24;
-    const softMax = 76;
-    const hardMin = 14;
-    const hardMax = 86;
-
-    if (rawPct >= softMin && rawPct <= softMax) return rawPct;
-
-    if (rawPct > softMax) {
-      const excess = rawPct - softMax;
-      const maxExtra = hardMax - softMax;
+  // Smooth asymptotic resistance near boundaries
+  function resistRange(raw, softMin, softMax, hardMin, hardMax) {
+    if (raw >= softMin && raw <= softMax) return raw;
+    if (raw > softMax) {
+      const excess = raw - softMax;
+      const maxExtra = Math.max(1, hardMax - softMax);
       return softMax + (maxExtra * excess) / (excess + maxExtra * 1.15);
     }
-
-    const excess = softMin - rawPct;
-    const maxExtra = softMin - hardMin;
+    const excess = softMin - raw;
+    const maxExtra = Math.max(1, softMin - hardMin);
     return softMin - (maxExtra * excess) / (excess + maxExtra * 1.15);
   }
 
-  if (heroDivider && heroReel) {
+  function bindDivider(dividerEl, index) {
+    if (!dividerEl || !heroReel) return;
+
     const updateFromClientX = (clientX) => {
       const rect = heroReel.getBoundingClientRect();
       if (!rect.width) return;
       const rawPct = ((clientX - rect.left) / rect.width) * 100;
-      applyHeroSplit(applyEdgeResistance(rawPct));
+
+      if (index === 1) {
+        const hardMin = 12;
+        const hardMax = split2 - 12;
+        const softMin = Math.min(hardMax, 20);
+        const softMax = Math.max(softMin, hardMax - 8);
+        applyThreeWaySplit(resistRange(rawPct, softMin, softMax, hardMin, hardMax), split2);
+      } else {
+        const hardMin = split1 + 12;
+        const hardMax = 88;
+        const softMin = Math.min(hardMax, hardMin + 8);
+        const softMax = Math.max(softMin, 80);
+        applyThreeWaySplit(split1, resistRange(rawPct, softMin, softMax, hardMin, hardMax));
+      }
     };
 
-    heroDivider.addEventListener("pointerdown", (e) => {
+    dividerEl.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      isDraggingSplit = true;
+      activeDividerIndex = index;
       suppressNextPanelClick = true;
       heroReel.classList.add("is-dragging");
-      heroDivider.setPointerCapture(e.pointerId);
+      dividerEl.setPointerCapture(e.pointerId);
       updateFromClientX(e.clientX);
     });
 
-    heroDivider.addEventListener("pointermove", (e) => {
-      if (!isDraggingSplit) return;
+    dividerEl.addEventListener("pointermove", (e) => {
+      if (activeDividerIndex !== index) return;
       updateFromClientX(e.clientX);
     });
 
     const endDrag = (e) => {
-      if (!isDraggingSplit) return;
-      isDraggingSplit = false;
+      if (activeDividerIndex !== index) return;
+      activeDividerIndex = 0;
       heroReel.classList.remove("is-dragging");
-      if (e && heroDivider.hasPointerCapture(e.pointerId)) {
-        heroDivider.releasePointerCapture(e.pointerId);
+      if (e && dividerEl.hasPointerCapture(e.pointerId)) {
+        dividerEl.releasePointerCapture(e.pointerId);
       }
       setTimeout(() => {
         suppressNextPanelClick = false;
       }, 60);
     };
 
-    heroDivider.addEventListener("pointerup", endDrag);
-    heroDivider.addEventListener("pointercancel", endDrag);
-    heroDivider.addEventListener("dblclick", () => applyHeroSplit(50));
+    dividerEl.addEventListener("pointerup", endDrag);
+    dividerEl.addEventListener("pointercancel", endDrag);
+    dividerEl.addEventListener("dblclick", () => applyThreeWaySplit(33.33, 66.67));
 
-    heroDivider.addEventListener("keydown", (e) => {
+    dividerEl.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        applyHeroSplit(heroSplitPct - 5);
+        if (index === 1) applyThreeWaySplit(split1 - 4, split2);
+        else applyThreeWaySplit(split1, split2 - 4);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        applyHeroSplit(heroSplitPct + 5);
+        if (index === 1) applyThreeWaySplit(split1 + 4, split2);
+        else applyThreeWaySplit(split1, split2 + 4);
       } else if (e.key === "Home" || e.key === "Enter") {
         e.preventDefault();
-        applyHeroSplit(50);
+        applyThreeWaySplit(33.33, 66.67);
+      }
+    });
+  }
+
+  bindDivider(heroDivider1, 1);
+  bindDivider(heroDivider2, 2);
+
+  // Dynamically update any Hero Reel panel if the user replaced the direct video
+  // inside Animation/, Motion/, or Tools/ on Google Drive!
+  function syncHeroReelsFromDrive(reels) {
+    if (!Array.isArray(reels) || reels.length === 0) return;
+
+    reels.forEach((reel) => {
+      const cat = reel.category; // "Animation", "Motion", or "Tools"
+      const panel = heroPanelEls.find((el) => el && el.dataset.reelCategory === cat);
+      if (!panel) return;
+
+      const prevId = activeHeroReelIds[cat];
+      activeHeroReelIds[cat] = reel.id;
+
+      const video = panel.querySelector(".hero-reel-video");
+      if (video && prevId !== reel.id) {
+        video.poster = reel.thumbnailUrl;
+        video.src = reel.reelVideoUrl;
+        video.load();
+        if (!state.heroPaused) {
+          video.play().catch(() => {});
+        }
       }
     });
   }
 
   heroPanels.forEach((panel) => {
-    const idx = Number(panel.dataset.reelIndex || 0);
-    const reel = (config.heroReels || [])[idx];
-    if (!reel) return;
+    const cat = panel.dataset.reelCategory;
     const goToReel = () => {
       if (suppressNextPanelClick) return;
-      window.location.href = `project.html?id=${encodeURIComponent(reel.fileId)}`;
+      const fid = activeHeroReelIds[cat];
+      if (fid) {
+        window.location.href = `project.html?id=${encodeURIComponent(fid)}`;
+      }
     };
     panel.addEventListener("click", goToReel);
     panel.addEventListener("keydown", (e) => {
@@ -720,8 +778,9 @@
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
-  function applyPortfolioData({ projects, source }) {
+  function applyPortfolioData({ projects, reels, source }) {
     state.allProjects = projects;
+    syncHeroReelsFromDrive(reels);
     const clients = getUniqueClients(projects);
     if (statProjects) statProjects.textContent = String(projects.length);
     if (statClients) statClients.textContent = String(clients.length);
@@ -729,7 +788,7 @@
       syncStatus.textContent =
         source === "live-drive"
           ? "Live-synced with Google Drive"
-          : "Synced with Google Drive (Animation & Motion)";
+          : "Synced with Google Drive (Animation, Motion & Tools)";
     }
 
     renderMarquee(clients);
