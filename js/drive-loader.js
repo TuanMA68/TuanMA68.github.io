@@ -229,8 +229,8 @@
       viewUrl: `https://drive.google.com/file/d/${id}/view`,
       directVideoUrl: `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,
       hoverPreviewUrl: getHoverPreviewUrl(id, kind),
-      thumbnailUrl: `https://lh3.googleusercontent.com/d/${id}=w720`,
-      thumbnailFallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w720`,
+      thumbnailUrl: `https://lh3.googleusercontent.com/d/${id}=w1600`,
+      thumbnailFallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1600`,
       gifUrl: `https://lh3.googleusercontent.com/d/${id}`
     };
   }
