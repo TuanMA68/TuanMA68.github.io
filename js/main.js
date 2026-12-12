@@ -455,10 +455,18 @@
         videoEl.src = project.hoverPreviewUrl;
 
         const markPlaying = () => {
+          if (videoEl.videoWidth && videoEl.videoHeight && videoEl.videoWidth / videoEl.videoHeight < 1.25) {
+            mediaBox.classList.add("is-portrait");
+          }
           if (mediaBox.classList.contains("is-hovering")) {
             mediaBox.classList.add("is-preview-playing");
           }
         };
+        videoEl.addEventListener("loadedmetadata", () => {
+          if (videoEl.videoWidth && videoEl.videoHeight && videoEl.videoWidth / videoEl.videoHeight < 1.25) {
+            mediaBox.classList.add("is-portrait");
+          }
+        });
         videoEl.addEventListener("playing", markPlaying);
         videoEl.addEventListener("error", () => {
           mediaBox.classList.remove("is-preview-playing");
@@ -524,8 +532,14 @@
     `;
 
     const imgEl = link.querySelector(".card-thumb");
+    const mediaBox = link.querySelector(".card-media");
     if (imgEl) {
-      const markLoaded = () => imgEl.classList.add("is-loaded");
+      const markLoaded = () => {
+        if (mediaBox && imgEl.naturalWidth && imgEl.naturalHeight && imgEl.naturalWidth / imgEl.naturalHeight < 1.25) {
+          mediaBox.classList.add("is-portrait");
+        }
+        imgEl.classList.add("is-loaded");
+      };
       if (imgEl.complete && imgEl.naturalWidth > 0) {
         markLoaded();
       } else {

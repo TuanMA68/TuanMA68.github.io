@@ -733,7 +733,7 @@ button {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background-color: var(--media-bg);
+  background-color: var(--bg);
   border: 1px solid var(--border);
   overflow: hidden;
   border-radius: var(--radius-none);
@@ -746,9 +746,18 @@ button {
   transition: transform 0.6s var(--ease-out-expo), opacity 0.3s ease;
 }
 
-.card-media.is-gif img {
+.card-media.is-gif,
+.card-media.is-portrait {
+  background-color: var(--bg);
+  border-color: transparent;
+}
+
+.card-media.is-gif img,
+.card-media.is-portrait img,
+.card-media.is-portrait .card-hover-video,
+.card-media.is-gif .card-hover-gif {
   object-fit: contain;
-  background-color: var(--media-bg);
+  background-color: var(--bg);
 }
 
 /* Ravie signature hover veil + 4px top progress bar */
@@ -1247,7 +1256,7 @@ button {
 
 .card-media.is-gif .card-hover-gif {
   object-fit: contain;
-  background-color: var(--media-bg);
+  background-color: var(--bg);
 }
 
 .card-media.is-preview-playing .card-hover-video,
@@ -1305,22 +1314,32 @@ button {
 
 .case-hero-media {
   width: 100%;
+  background-color: var(--bg);
 }
 
 .case-media-figure {
   width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .case-media-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background-color: var(--media-bg);
+  background-color: var(--bg);
   overflow: hidden;
   border-radius: var(--radius-none);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.case-media-stage.is-fitted {
+  width: auto;
+  max-width: 100%;
+  height: min(82vh, 840px);
+  margin-inline: auto;
 }
 
 .case-stage-iframe {

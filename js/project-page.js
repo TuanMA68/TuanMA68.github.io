@@ -178,8 +178,20 @@
     document.getElementById("case-title").textContent = fullTitle;
     document.getElementById("case-summary").textContent = project.description;
 
-    // Main 100vw 16:9 Media Stage
+    // Main Media Stage: auto-fit vertical/square videos to exact aspect ratio (no black pillarboxes)
     const stage = document.getElementById("case-media-stage");
+    stage.classList.remove("is-fitted");
+    stage.style.aspectRatio = "";
+
+    function applyFittedRatio(w, h) {
+      if (!w || !h) return;
+      const ratio = w / h;
+      if (ratio < 1.25) {
+        stage.style.aspectRatio = `${w} / ${h}`;
+        stage.classList.add("is-fitted");
+      }
+    }
+
     if (project.kind === "gif") {
       stage.innerHTML = `
         <img
@@ -189,6 +201,12 @@
           referrerpolicy="no-referrer"
         />
       `;
+      const gifEl = stage.querySelector(".case-stage-gif");
+      if (gifEl) {
+        const checkGif = () => applyFittedRatio(gifEl.naturalWidth, gifEl.naturalHeight);
+        if (gifEl.complete && gifEl.naturalWidth > 0) checkGif();
+        else gifEl.addEventListener("load", checkGif);
+      }
     } else {
       stage.innerHTML = `
         <iframe
@@ -199,6 +217,23 @@
           title="${escapeAttr(fullTitle)}"
         ></iframe>
       `;
+
+      // Probe true video aspect ratio from local hover preview (fast) or thumbnail
+      if (project.hoverPreviewUrl && project.hoverPreviewUrl.startsWith("assets/")) {
+        const probeVid = document.createElement("video");
+        probeVid.preload = "metadata";
+        probeVid.muted = true;
+        probeVid.addEventListener("loadedmetadata", () => {
+          applyFittedRatio(probeVid.videoWidth, probeVid.videoHeight);
+          probeVid.src = "";
+        });
+        probeVid.src = project.hoverPreviewUrl;
+      } else {
+        const probeImg = new Image();
+        probeImg.referrerPolicy = "no-referrer";
+        probeImg.onload = () => applyFittedRatio(probeImg.naturalWidth, probeImg.naturalHeight);
+        probeImg.src = project.thumbnailUrl;
+      }
     }
 
     // Related Client Gallery (3-column grid of other assets from the same client)
