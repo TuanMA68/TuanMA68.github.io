@@ -139,15 +139,25 @@
     heroToggleBtn.addEventListener("click", () => setHeroPaused(!state.heroPaused));
   }
 
-  const heroLightboxReels = (config.heroReels || []).map((r) => ({
-    id: r.fileId,
-    client: r.category,
-    projectName: r.title,
-    description: r.subtitle,
-    kind: "video",
-    previewUrl: `https://drive.google.com/file/d/${r.fileId}/preview`,
-    viewUrl: `https://drive.google.com/file/d/${r.fileId}/view`
-  }));
+  // Pause hero videos automatically when scrolled out of view to free CPU & bandwidth
+  if (heroReel && heroVideos.length > 0) {
+    const heroVisibilityObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (state.heroPaused) return;
+          heroVideos.forEach((v) => {
+            if (entry.isIntersecting) {
+              v.play().catch(() => {});
+            } else {
+              v.pause();
+            }
+          });
+        });
+      },
+      { threshold: 0.05 }
+    );
+    heroVisibilityObserver.observe(heroReel);
+  }
 
   heroPanels.forEach((panel) => {
     const idx = Number(panel.dataset.reelIndex || 0);
@@ -201,7 +211,7 @@
   }
 
   function renderMarquee(clients) {
-    const baseItems = clients.length > 0 ? clients : ["Animation", "Motion & VFX"];
+    const baseItems = clients.length > 0 ? clients : ["Animation", "Motion"];
     const repeated = [];
     while (repeated.length < 12) {
       repeated.push(...baseItems);
@@ -230,6 +240,7 @@
       btn.addEventListener("click", () => {
         state.activeCategory = btn.dataset.category;
         state.activeClient = "All";
+        state.showAllInAllTab = false;
         renderCategoryFilters();
         renderClientFilters();
         renderWorkGrid();
@@ -257,6 +268,7 @@
     clientFiltersEl.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeClient = btn.dataset.client;
+        state.showAllInAllTab = false;
         renderClientFilters();
         renderWorkGrid();
       });
@@ -264,9 +276,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Equal 2-Column Editorial Grid + Hover-to-Load-and-Play Video Previews
+     6. Progressive Top-to-Bottom 2-Column Grid + Hover-to-Load-and-Play
      ------------------------------------------------------------------------ */
-  const ROW_LEADS = ["even"];
+  const BATCH_SIZE = 4; // Load 2 rows (4 cards) at a time as user scrolls down
+  let renderedCount = 0;
+  let batchObserver = null;
+  let sentinelEl = null;
 
   function getVisibleProjects() {
     const scoped = getCategoryScopedProjects();
@@ -323,7 +338,6 @@
         return;
       }
 
-      // Video card: lazily load and play inline on hover
       if (!videoEl) {
         videoEl = document.createElement("video");
         videoEl.className = "card-hover-video";
@@ -359,7 +373,7 @@
     });
   }
 
-  function createCardElement(project) {
+  function createCardElement(project, index) {
     const link = document.createElement("a");
     link.className = "project-card reveal";
     link.href = `project.html?id=${encodeURIComponent(project.id)}`;
@@ -367,6 +381,7 @@
 
     const isGifClass = project.kind === "gif" ? "is-gif" : "";
     const badgeText = project.kind === "gif" ? "GIF · LOOP" : project.category;
+    const priorityAttr = index < 2 ? 'fetchpriority="high"' : "";
 
     link.innerHTML = `
       <div class="card-header">
@@ -381,7 +396,9 @@
           class="card-thumb"
           src="${escapeAttr(project.thumbnailUrl)}"
           alt="${escapeAttr(`${project.client} — ${project.projectName}`)}"
-          loading="lazy"
+          loading="${index < 4 ? "eager" : "lazy"}"
+          decoding="async"
+          ${priorityAttr}
           referrerpolicy="no-referrer"
         />
         <span class="preview-veil" aria-hidden="true"></span>
@@ -396,13 +413,20 @@
 
     const imgEl = link.querySelector(".card-thumb");
     if (imgEl) {
+      const markLoaded = () => imgEl.classList.add("is-loaded");
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        markLoaded();
+      } else {
+        imgEl.addEventListener("load", markLoaded);
+      }
+
       let triedFallback = false;
       imgEl.addEventListener("error", () => {
         if (!triedFallback && project.thumbnailFallbackUrl) {
           triedFallback = true;
           setTimeout(() => {
             imgEl.src = project.thumbnailFallbackUrl;
-          }, 400);
+          }, 300);
         } else {
           imgEl.style.opacity = "0";
         }
@@ -413,27 +437,72 @@
     return link;
   }
 
+  function appendNextBatch() {
+    const projects = state.filteredProjects;
+    if (renderedCount >= projects.length) {
+      if (sentinelEl) sentinelEl.remove();
+      return;
+    }
+
+    const end = Math.min(renderedCount + BATCH_SIZE, projects.length);
+    const fragment = document.createDocumentFragment();
+
+    for (let i = renderedCount; i < end; i += 2) {
+      const row = document.createElement("div");
+      row.className = "work-row";
+      row.dataset.lead = "even";
+
+      row.appendChild(createCardElement(projects[i], i));
+      if (i + 1 < end) {
+        row.appendChild(createCardElement(projects[i + 1], i + 1));
+      }
+      fragment.appendChild(row);
+    }
+
+    renderedCount = end;
+
+    if (sentinelEl && sentinelEl.parentNode === gridEl) {
+      gridEl.insertBefore(fragment, sentinelEl);
+    } else {
+      gridEl.appendChild(fragment);
+    }
+
+    observeReveals(gridEl);
+
+    if (renderedCount >= projects.length && sentinelEl) {
+      sentinelEl.remove();
+      if (batchObserver) batchObserver.disconnect();
+    }
+  }
+
   function renderWorkGrid() {
     const projects = getVisibleProjects();
     const totalCount = getTotalScopedCount();
     state.filteredProjects = projects;
+    renderedCount = 0;
+
+    if (batchObserver) batchObserver.disconnect();
     gridEl.innerHTML = "";
 
-    let rowIndex = 0;
-    for (let i = 0; i < projects.length; i += 2) {
-      const row = document.createElement("div");
-      row.className = "work-row";
+    // Sentinel triggers next 4-card batch as user scrolls top-to-bottom
+    sentinelEl = document.createElement("div");
+    sentinelEl.className = "work-load-sentinel";
+    sentinelEl.setAttribute("aria-hidden", "true");
+    gridEl.appendChild(sentinelEl);
 
-      const isSolo = i + 1 >= projects.length;
-      row.dataset.lead = isSolo ? "solo" : ROW_LEADS[rowIndex % ROW_LEADS.length];
+    // Render first 4 cards (top 2 rows) immediately
+    appendNextBatch();
 
-      row.appendChild(createCardElement(projects[i]));
-      if (!isSolo) {
-        row.appendChild(createCardElement(projects[i + 1]));
-      }
-
-      gridEl.appendChild(row);
-      rowIndex += 1;
+    if (renderedCount < projects.length) {
+      batchObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            appendNextBatch();
+          }
+        },
+        { rootMargin: "360px 0px" }
+      );
+      batchObserver.observe(sentinelEl);
     }
 
     if (totalCount > 12) {
@@ -444,8 +513,6 @@
     } else {
       toggleAllBtn.hidden = true;
     }
-
-    observeReveals(gridEl);
   }
 
   toggleAllBtn.addEventListener("click", () => {
@@ -454,7 +521,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     7. Full-Screen Cinema Lightbox
+     7. Full-Screen Cinema Lightbox (fallback)
      ------------------------------------------------------------------------ */
   function openLightboxWithList(items, index) {
     state.lightboxItems = items || [];
@@ -527,25 +594,30 @@
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
+  function applyPortfolioData({ projects, source }) {
+    state.allProjects = projects;
+    const clients = getUniqueClients(projects);
+    if (statProjects) statProjects.textContent = String(projects.length);
+    if (statClients) statClients.textContent = String(clients.length);
+    if (syncStatus) {
+      syncStatus.textContent =
+        source === "live-drive"
+          ? "Live-synced with Google Drive"
+          : "Synced with Google Drive (Animation & Motion)";
+    }
+
+    renderMarquee(clients);
+    renderCategoryFilters();
+    renderClientFilters();
+    renderWorkGrid();
+  }
+
   async function init() {
     try {
-      const { projects, source } = await window.DrivePortfolio.loadPortfolioProjects(config);
-      state.allProjects = projects;
-
-      const clients = getUniqueClients(projects);
-      if (statProjects) statProjects.textContent = String(projects.length);
-      if (statClients) statClients.textContent = String(clients.length);
-      if (syncStatus) {
-        syncStatus.textContent =
-          source === "live-drive"
-            ? "Live-synced with Google Drive"
-            : "Synced with Google Drive (Animation & Motion_VFX)";
-      }
-
-      renderMarquee(clients);
-      renderCategoryFilters();
-      renderClientFilters();
-      renderWorkGrid();
+      const initial = await window.DrivePortfolio.loadPortfolioProjects(config, (updated) => {
+        applyPortfolioData(updated);
+      });
+      applyPortfolioData(initial);
     } catch (err) {
       console.error("Failed to initialize portfolio:", err);
       gridEl.innerHTML = `<p class="text-body text-muted">Unable to load portfolio items. Please check your Google Drive sharing settings.</p>`;

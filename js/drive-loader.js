@@ -184,8 +184,8 @@
       viewUrl: `https://drive.google.com/file/d/${id}/view`,
       directVideoUrl: `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,
       hoverPreviewUrl: getHoverPreviewUrl(id, kind),
-      thumbnailUrl: `https://lh3.googleusercontent.com/d/${id}=w1000`,
-      thumbnailFallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1000`,
+      thumbnailUrl: `https://lh3.googleusercontent.com/d/${id}=w720`,
+      thumbnailFallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w720`,
       gifUrl: `https://lh3.googleusercontent.com/d/${id}`
     };
   }
@@ -226,42 +226,11 @@
     return files.filter(isPlayableMedia);
   }
 
-  async function loadPortfolioProjects(config) {
-    let rawFiles = [];
-    let source = "manifest";
-
-    if (config && config.driveAppsScriptUrl) {
-      try {
-        rawFiles = await fetchLiveFromAppsScript(config.driveAppsScriptUrl);
-        source = "live-drive";
-      } catch (err) {
-        console.warn("[DriveLoader] Apps Script sync failed, falling back to data/projects.json:", err);
-      }
-    }
-
-    if (rawFiles.length === 0 && config && config.driveApiKey && config.driveFolderId) {
-      try {
-        rawFiles = await fetchLiveFromDrive(config.driveFolderId, config.driveApiKey);
-        source = "live-drive";
-      } catch (err) {
-        console.warn("[DriveLoader] Live Drive API sync failed, falling back to data/projects.json:", err);
-      }
-    }
-
-    if (rawFiles.length === 0) {
-      const res = await fetch("data/projects.json");
-      if (!res.ok) throw new Error("Failed to load data/projects.json");
-      const json = await res.json();
-      rawFiles = (json.files || []).filter(isPlayableMedia);
-      source = "manifest";
-    }
-
+  function finalizeFiles(rawFiles, source) {
     const parsed = rawFiles.map(parseDriveFile);
     const reels = parsed.filter((p) => p.isReel);
     const projects = parsed.filter((p) => !p.isReel);
 
-    // When live-synced from Drive, automatically feature the first item of each
-    // client folder so newly added folders immediately appear on the homepage.
     if (source === "live-drive") {
       const seenClients = new Set();
       projects.forEach((p) => {
@@ -273,7 +242,6 @@
       });
     }
 
-    // Deduplicate identical fallback titles per client
     const titleCounts = new Map();
     projects.forEach((p) => {
       const key = `${p.client}::${p.projectName}`;
@@ -290,6 +258,72 @@
     });
 
     return { projects, reels, source };
+  }
+
+  const CACHE_KEY = "tuanma_portfolio_live_v1";
+
+  function readCachedLiveFiles() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.files) && parsed.files.length > 0) {
+        return parsed.files.filter(isPlayableMedia);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function writeCachedLiveFiles(files) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), files }));
+    } catch (_) {}
+  }
+
+  /**
+   * Instant-first loader:
+   * 1. Immediately returns cached live data (or fast static data/projects.json)
+   *    so the page renders in <100ms without waiting for Google Apps Script.
+   * 2. Silently refreshes from Google Apps Script in the background and calls
+   *    onLiveUpdate(result) if anything changed on Google Drive.
+   */
+  async function loadPortfolioProjects(config, onLiveUpdate) {
+    let initialFiles = readCachedLiveFiles();
+    let initialSource = initialFiles ? "live-drive" : "manifest";
+
+    if (!initialFiles) {
+      const res = await fetch("data/projects.json");
+      if (!res.ok) throw new Error("Failed to load data/projects.json");
+      const json = await res.json();
+      initialFiles = (json.files || []).filter(isPlayableMedia);
+      initialSource = "manifest";
+    }
+
+    const initialResult = finalizeFiles(initialFiles, initialSource);
+    const initialSig = JSON.stringify(initialFiles.map((f) => `${f.id}:${f.name}:${(f.path || []).join("/")}`));
+
+    // Non-blocking background sync with live Google Drive
+    if (config && (config.driveAppsScriptUrl || (config.driveApiKey && config.driveFolderId))) {
+      (async () => {
+        try {
+          const liveFiles = config.driveAppsScriptUrl
+            ? await fetchLiveFromAppsScript(config.driveAppsScriptUrl)
+            : await fetchLiveFromDrive(config.driveFolderId, config.driveApiKey);
+
+          if (liveFiles && liveFiles.length > 0) {
+            writeCachedLiveFiles(liveFiles);
+            const liveSig = JSON.stringify(liveFiles.map((f) => `${f.id}:${f.name}:${(f.path || []).join("/")}`));
+            if (typeof onLiveUpdate === "function" && (liveSig !== initialSig || initialSource !== "live-drive")) {
+              onLiveUpdate(finalizeFiles(liveFiles, "live-drive"));
+            }
+          }
+        } catch (err) {
+          console.warn("[DriveLoader] Background live sync skipped:", err);
+        }
+      })();
+    }
+
+    return initialResult;
   }
 
   global.DrivePortfolio = {

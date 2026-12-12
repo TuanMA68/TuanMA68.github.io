@@ -143,6 +143,10 @@
 
     const thumb = link.querySelector(".card-thumb");
     if (thumb) {
+      const markLoaded = () => thumb.classList.add("is-loaded");
+      if (thumb.complete && thumb.naturalWidth > 0) markLoaded();
+      else thumb.addEventListener("load", markLoaded);
+
       let triedFallback = false;
       thumb.addEventListener("error", () => {
         if (!triedFallback && project.thumbnailFallbackUrl) {
@@ -224,6 +228,10 @@
 
         const thumb = tile.querySelector(".card-thumb");
         if (thumb) {
+          const markLoaded = () => thumb.classList.add("is-loaded");
+          if (thumb.complete && thumb.naturalWidth > 0) markLoaded();
+          else thumb.addEventListener("load", markLoaded);
+
           let tried = false;
           thumb.addEventListener("error", () => {
             if (!tried && item.thumbnailFallbackUrl) {
