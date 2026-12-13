@@ -131,32 +131,60 @@
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
     video.setAttribute("webkit-playsinline", "");
+    if (!video.paused && video.readyState >= 2) return;
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {});
     }
   }
 
+  function isHeroInViewport() {
+    if (!heroReel) return false;
+    const rect = heroReel.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+  }
+
+  function tryPlayAllHeroVideos() {
+    if (state.heroPaused || !isHeroInViewport()) return;
+    heroVideos.forEach((v) => playHeroVideo(v));
+  }
+
   function ensureHeroAutoplay() {
     heroVideos.forEach((video) => {
       playHeroVideo(video);
-      video.addEventListener("loadeddata", () => playHeroVideo(video), { once: true });
-      video.addEventListener("canplay", () => playHeroVideo(video), { once: true });
+      video.addEventListener("loadedmetadata", () => playHeroVideo(video));
+      video.addEventListener("loadeddata", () => playHeroVideo(video));
+      video.addEventListener("canplay", () => playHeroVideo(video));
+      video.addEventListener("canplaythrough", () => playHeroVideo(video));
     });
+    // Staggered retries for mobile Safari when buffers arrive shortly after load
+    setTimeout(tryPlayAllHeroVideos, 350);
+    setTimeout(tryPlayAllHeroVideos, 1100);
+    setTimeout(tryPlayAllHeroVideos, 2200);
   }
   ensureHeroAutoplay();
 
-  // Unlock mobile autoplay on first touch/scroll in case iOS/Android deferred initial play
-  const unlockMobileAutoplay = () => {
-    if (!state.heroPaused && heroReel) {
-      const rect = heroReel.getBoundingClientRect();
-      if (rect.bottom > 0 && rect.top < window.innerHeight) {
-        heroVideos.forEach((v) => playHeroVideo(v));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) tryPlayAllHeroVideos();
+  });
+  window.addEventListener("pageshow", tryPlayAllHeroVideos);
+
+  // Keep touch unlock listener active until all 3 hero videos are actually playing
+  function unlockMobileAutoplay() {
+    if (state.heroPaused) return;
+    if (isHeroInViewport()) {
+      heroVideos.forEach((v) => playHeroVideo(v));
+      const allPlaying = heroVideos.every((v) => !v.paused && v.readyState >= 2);
+      if (allPlaying) {
+        window.removeEventListener("touchstart", unlockMobileAutoplay);
+        window.removeEventListener("touchend", unlockMobileAutoplay);
+        window.removeEventListener("pointerdown", unlockMobileAutoplay);
       }
     }
-  };
-  window.addEventListener("touchstart", unlockMobileAutoplay, { once: true, passive: true });
-  window.addEventListener("pointerdown", unlockMobileAutoplay, { once: true, passive: true });
+  }
+  window.addEventListener("touchstart", unlockMobileAutoplay, { passive: true });
+  window.addEventListener("touchend", unlockMobileAutoplay, { passive: true });
+  window.addEventListener("pointerdown", unlockMobileAutoplay, { passive: true });
 
   function setHeroPaused(paused) {
     state.heroPaused = paused;

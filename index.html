@@ -199,15 +199,34 @@
               if (pid) v.poster = "https://lh3.googleusercontent.com/d/" + pid + "=" + posterSize;
               v.muted = true;
               v.defaultMuted = true;
+              v.autoplay = true;
+              v.loop = true;
               v.playsInline = true;
               v.setAttribute("muted", "");
+              v.setAttribute("autoplay", "");
+              v.setAttribute("loop", "");
               v.setAttribute("playsinline", "");
               v.setAttribute("webkit-playsinline", "");
               v.preload = "auto";
-              v.src = isMobile ? v.getAttribute("data-src-mobile") : v.getAttribute("data-src-desktop");
+
+              var src = isMobile ? v.getAttribute("data-src-mobile") : v.getAttribute("data-src-desktop");
+              if (src) {
+                var source = document.createElement("source");
+                source.src = src;
+                source.type = "video/mp4";
+                v.appendChild(source);
+              }
+
+              var tryPlay = function () {
+                v.muted = true;
+                var p = v.play();
+                if (p && typeof p.catch === "function") p.catch(function () {});
+              };
+              v.addEventListener("loadedmetadata", tryPlay);
+              v.addEventListener("loadeddata", tryPlay);
+              v.addEventListener("canplay", tryPlay);
               v.load();
-              var p = v.play();
-              if (p && typeof p.catch === "function") p.catch(function () {});
+              tryPlay();
             });
           })();
         </script>
