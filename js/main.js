@@ -441,10 +441,10 @@
   /* ------------------------------------------------------------------------
      6. Progressive Top-to-Bottom 2-Column Grid + Hover-to-Load-and-Play
      ------------------------------------------------------------------------ */
-  const BATCH_SIZE = 4; // Load 2 rows (4 cards) at a time as user scrolls down
+  const INITIAL_COUNT = 6; // 3 rows initially so user can scroll smoothly to Contact
+  const LOAD_MORE_STEP = 4; // +2 rows when scrolling down at the bottom while hovering #work-grid
   let renderedCount = 0;
-  let batchObserver = null;
-  let sentinelEl = null;
+  let lastWheelLoadTs = 0;
 
   function getVisibleProjects() {
     const scoped = getCategoryScopedProjects();
@@ -456,7 +456,7 @@
   function updateToggleAllBtn() {
     if (!toggleAllBtn) return;
     const total = state.filteredProjects.length;
-    if (total <= 12) {
+    if (total <= INITIAL_COUNT) {
       toggleAllBtn.hidden = true;
       return;
     }
@@ -618,10 +618,9 @@
     return link;
   }
 
-  function appendNextBatch(batchLimit = BATCH_SIZE) {
+  function appendNextBatch(batchLimit = LOAD_MORE_STEP) {
     const projects = state.filteredProjects;
     if (renderedCount >= projects.length) {
-      if (sentinelEl) sentinelEl.remove();
       updateToggleAllBtn();
       return;
     }
@@ -642,61 +641,48 @@
     }
 
     renderedCount = end;
-
-    if (sentinelEl && sentinelEl.parentNode === gridEl) {
-      gridEl.insertBefore(fragment, sentinelEl);
-    } else {
-      gridEl.appendChild(fragment);
-    }
-
+    gridEl.appendChild(fragment);
     observeReveals(gridEl);
     updateToggleAllBtn();
-
-    if (renderedCount >= projects.length && sentinelEl) {
-      sentinelEl.remove();
-      if (batchObserver) batchObserver.disconnect();
-    }
   }
 
   function renderWorkGrid() {
     const projects = getVisibleProjects();
     state.filteredProjects = projects;
     renderedCount = 0;
-
-    if (batchObserver) batchObserver.disconnect();
     gridEl.innerHTML = "";
 
-    // Sentinel at the bottom of the grid loads 4 more projects when scrolling down
-    sentinelEl = document.createElement("div");
-    sentinelEl.className = "work-load-sentinel";
-    sentinelEl.setAttribute("aria-hidden", "true");
-    gridEl.appendChild(sentinelEl);
-
-    // Render first 4 cards (top 2 rows) immediately
-    appendNextBatch(BATCH_SIZE);
-
-    if (renderedCount < projects.length) {
-      batchObserver = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            appendNextBatch(BATCH_SIZE);
-          }
-        },
-        { rootMargin: "220px 0px" }
-      );
-      batchObserver.observe(sentinelEl);
-    }
+    // Render initial 6 cards (3 rows) so scrolling down reaches Capabilities & Contact naturally
+    appendNextBatch(INITIAL_COUNT);
   }
+
+  // Only load more projects when cursor is directly over #work-grid, near its bottom, and scrolling down
+  gridEl.addEventListener(
+    "wheel",
+    (e) => {
+      if (e.deltaY <= 20) return;
+      if (renderedCount >= state.filteredProjects.length) return;
+
+      const now = Date.now();
+      if (now - lastWheelLoadTs < 450) return;
+
+      const rect = gridEl.getBoundingClientRect();
+      // Only trigger when the bottom of #work-grid is visible near/inside the viewport
+      if (rect.bottom <= window.innerHeight + 140 && rect.bottom >= 160) {
+        lastWheelLoadTs = now;
+        appendNextBatch(LOAD_MORE_STEP);
+      }
+    },
+    { passive: true }
+  );
 
   if (toggleAllBtn) {
     toggleAllBtn.addEventListener("click", () => {
       if (renderedCount >= state.filteredProjects.length) {
-        // Collapse back to top 4 + progressive scroll
         renderWorkGrid();
         const workSec = document.getElementById("work");
         if (workSec) workSec.scrollIntoView({ behavior: "smooth" });
       } else {
-        // Immediately load all remaining projects
         appendNextBatch(state.filteredProjects.length - renderedCount);
       }
     });
