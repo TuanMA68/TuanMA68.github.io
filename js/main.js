@@ -457,11 +457,6 @@
       return list;
     }
 
-    if (state.activeCategory === "All" && state.activeClient === "All") {
-      const featured = list.filter((p) => p.featured);
-      return featured.length > 0 ? featured : list.slice(0, 12);
-    }
-
     return list.slice(0, 12);
   }
 
@@ -784,10 +779,43 @@
     return window.SiteI18n ? window.SiteI18n.t(key, vars) : key;
   }
 
-  let lastPortfolioSource = "manifest";
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  // Randomize projects while spreading clients evenly so no single folder clumps together
+  function shuffleProjectsBalanced(projects) {
+    const byClient = new Map();
+    projects.forEach((p) => {
+      const key = `${p.category}::${p.client}`;
+      if (!byClient.has(key)) byClient.set(key, []);
+      byClient.get(key).push(p);
+    });
+
+    const buckets = shuffleArray(Array.from(byClient.values())).map((group) => shuffleArray(group));
+    const result = [];
+    let added = true;
+    while (added) {
+      added = false;
+      for (const bucket of buckets) {
+        if (bucket.length > 0) {
+          result.push(bucket.pop());
+          added = true;
+        }
+      }
+    }
+    return result;
+  }
 
   function applyPortfolioData({ projects, reels }) {
-    state.allProjects = projects;
+    state.allProjects = shuffleProjectsBalanced(projects);
     syncHeroReelsFromDrive(reels);
     const clients = getUniqueClients(projects);
     if (statProjects) statProjects.textContent = String(projects.length);
@@ -798,6 +826,14 @@
     renderClientFilters();
     renderWorkGrid();
   }
+
+  // Also reshuffle when returning to the homepage via browser Back button (bfcache)
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted && state.allProjects.length > 0) {
+      state.allProjects = shuffleProjectsBalanced(state.allProjects);
+      renderWorkGrid();
+    }
+  });
 
   window.addEventListener("site-lang-change", () => {
     if (state.allProjects.length > 0) {
