@@ -4,8 +4,28 @@
  */
 (function () {
   const config = window.PORTFOLIO_CONFIG || {};
-  const cvConfig = config.cv || {};
+  const cvConfig = Object.assign({}, config.cv || {});
+
+  // Restore latest live-synced CV/EN and CV/VIE PDFs from localStorage if available
+  try {
+    const cachedCv = JSON.parse(localStorage.getItem("tuanma_cv_live_v1") || "null");
+    if (cachedCv) {
+      if (cachedCv.en) cvConfig.en = cachedCv.en;
+      if (cachedCv.vi) cvConfig.vi = cachedCv.vi;
+    }
+  } catch (_) {}
+
   if (!cvConfig.en && !cvConfig.vi) return;
+
+  window.addEventListener("portfolio-cv-updated", (e) => {
+    const next = e && e.detail;
+    if (!next) return;
+    if (next.en) cvConfig.en = next.en;
+    if (next.vi) cvConfig.vi = next.vi;
+    if (modalEl && modalEl.classList.contains("is-open")) {
+      setLanguage(currentLang);
+    }
+  });
 
   let currentLang = "en";
   let modalEl = null;

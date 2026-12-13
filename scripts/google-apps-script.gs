@@ -1,26 +1,25 @@
 /**
- * Google Apps Script — Live Portfolio Sync for tuanma68.github.io
+ * Google Apps Script — Live Portfolio & CV Sync for tuanma68.github.io
  *
- * HƯỚNG DẪN CÀI ĐẶT (1 phút, miễn phí 100%):
- * 1. Mở https://script.google.com/ -> bấm "New project"
- * 2. Xóa code mặc định, dán toàn bộ đoạn code này vào và bấm Save (Ctrl+S)
- * 3. Bấm "Deploy" (góc trên bên phải) -> "New deployment"
- * 4. Chọn Type: "Web app"
- *    - Execute as: "Me"
- *    - Who has access: "Anyone"
- * 5. Bấm "Deploy" -> cấp quyền truy cập Google Drive -> copy "Web app URL"
- * 6. Dán URL đó vào `driveAppsScriptUrl` trong file `js/config.js` (hoặc gửi lại để mình gắn giúp!)
+ * Tự động quét:
+ *  - Video/GIF trong Animation/, Motion/, Tools/
+ *  - File PDF trong CV/EN/ và CV/VIE/ (kèm modifiedTime để luôn lấy bản mới nhất)
+ *
+ * CẬP NHẬT TRONG APPS SCRIPT:
+ * 1. Mở lại dự án tại https://script.google.com/ -> dán đè toàn bộ code này -> bấm Save (Ctrl+S)
+ * 2. Bấm "Deploy" -> "Manage deployments" -> biểu tượng bút chì (Edit)
+ * 3. Ở mục "Version" chọn "New version" -> bấm "Deploy" (giữ nguyên link cũ!)
  */
 
 const ROOT_FOLDER_ID = "1If3FrrYsSSnuJA1UZ4C0iJ1W3CzapoIA";
-const PLAYABLE_EXT = /\.(mp4|webm|mov|m4v|gif)$/i;
+const ALLOWED_EXT = /\.(mp4|webm|mov|m4v|gif|pdf)$/i;
 
 function doGet(e) {
   const cache = CacheService.getScriptCache();
   const bypass = e && e.parameter && e.parameter.refresh === "1";
 
   if (!bypass) {
-    const cached = cache.get("portfolio_v1");
+    const cached = cache.get("portfolio_v2");
     if (cached) {
       return ContentService.createTextOutput(cached)
         .setMimeType(ContentService.MimeType.JSON);
@@ -37,12 +36,9 @@ function doGet(e) {
     files: files
   });
 
-  // Cache 60 seconds for fast page loads while staying near-realtime
   try {
-    cache.put("portfolio_v1", payload, 60);
-  } catch (err) {
-    // Ignore if payload exceeds 100KB cache limit
-  }
+    cache.put("portfolio_v2", payload, 60);
+  } catch (err) {}
 
   return ContentService.createTextOutput(payload)
     .setMimeType(ContentService.MimeType.JSON);
@@ -54,11 +50,15 @@ function walkFolder(folder, path, results) {
     const file = fileIter.next();
     const name = file.getName();
     const mime = file.getMimeType() || "";
-    if (mime.indexOf("video/") === 0 || mime === "image/gif" || PLAYABLE_EXT.test(name)) {
+    const isMedia = mime.indexOf("video/") === 0 || mime === "image/gif";
+    const isPdf = mime === "application/pdf";
+
+    if (isMedia || isPdf || ALLOWED_EXT.test(name)) {
       results.push({
         id: file.getId(),
         name: name,
         mimeType: mime,
+        modifiedTime: file.getLastUpdated().toISOString(),
         path: path
       });
     }

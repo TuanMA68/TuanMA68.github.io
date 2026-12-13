@@ -305,12 +305,61 @@
     return results;
   }
 
+  function isCvPdf(file) {
+    const path = Array.isArray(file.path) ? file.path : [];
+    if (path.length === 0 || String(path[0] || "").trim().toLowerCase() !== "cv") {
+      return false;
+    }
+    const mime = (file.mimeType || "").toLowerCase();
+    const name = (file.name || "").toLowerCase();
+    return mime === "application/pdf" || name.endsWith(".pdf");
+  }
+
+  function extractCvFromFiles(allFiles) {
+    const pdfs = (allFiles || []).filter(isCvPdf);
+    if (pdfs.length === 0) return null;
+
+    // Sort newest first if modifiedTime is present
+    pdfs.sort((a, b) => {
+      const ta = a.modifiedTime ? Date.parse(a.modifiedTime) : 0;
+      const tb = b.modifiedTime ? Date.parse(b.modifiedTime) : 0;
+      return tb - ta;
+    });
+
+    const cv = {};
+    pdfs.forEach((f) => {
+      const sub = String((f.path && f.path[1]) || "").trim().toLowerCase();
+      const nameLow = String(f.name || "").toLowerCase();
+
+      const isEn = sub === "en" || sub === "eng" || sub === "english" || (!sub && /_en\.pdf$/i.test(nameLow));
+      const isVi = sub === "vie" || sub === "vi" || sub === "vn" || sub === "vietnamese" || (!sub && /_(vn|vi|vie)\.pdf$/i.test(nameLow));
+
+      if (isEn && !cv.en) {
+        cv.en = { id: f.id, name: f.name, label: "English" };
+      } else if (isVi && !cv.vi) {
+        cv.vi = { id: f.id, name: f.name, label: "Tiếng Việt" };
+      }
+    });
+
+    return cv.en || cv.vi ? cv : null;
+  }
+
+  function notifyCvUpdate(allFiles) {
+    const cv = extractCvFromFiles(allFiles);
+    if (!cv) return;
+    try {
+      localStorage.setItem("tuanma_cv_live_v1", JSON.stringify(cv));
+    } catch (_) {}
+    window.dispatchEvent(new CustomEvent("portfolio-cv-updated", { detail: cv }));
+  }
+
   async function fetchLiveFromAppsScript(scriptUrl) {
     const res = await fetch(scriptUrl, { redirect: "follow" });
     if (!res.ok) throw new Error(`Apps Script error: ${res.status}`);
     const data = await res.json();
     const files = Array.isArray(data) ? data : data.files || [];
-    return files.filter(isPlayableMedia);
+    notifyCvUpdate(files);
+    return files.filter((f) => isPlayableMedia(f) && !isCvPdf(f));
   }
 
   function finalizeFiles(rawFiles, source) {
@@ -355,7 +404,7 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.files) && parsed.files.length > 0) {
-        return parsed.files.filter(isPlayableMedia);
+        return parsed.files.filter((f) => isPlayableMedia(f) && !isCvPdf(f));
       }
     } catch (_) {}
     return null;
@@ -382,7 +431,7 @@
       const res = await fetch("data/projects.json");
       if (!res.ok) throw new Error("Failed to load data/projects.json");
       const json = await res.json();
-      initialFiles = (json.files || []).filter(isPlayableMedia);
+      initialFiles = (json.files || []).filter((f) => isPlayableMedia(f) && !isCvPdf(f));
       initialSource = "manifest";
     }
 
