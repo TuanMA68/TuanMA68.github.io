@@ -928,7 +928,7 @@
     }
   }
 
-  // Only load +1 row when cursor is over #work-grid, near its bottom, and scrolling down
+  // Desktop: load +1 row when cursor is over #work-grid, near its bottom, and scrolling down
   gridEl.addEventListener(
     "wheel",
     (e) => {
@@ -943,6 +943,59 @@
         lastWheelLoadTs = now;
         appendNextBatch(LOAD_MORE_STEP, true);
       }
+    },
+    { passive: true }
+  );
+
+  // Mobile: load +4 more projects when swiping up near the bottom of #work-grid
+  let gridTouchStartY = null;
+  gridEl.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches && e.touches.length === 1) {
+        gridTouchStartY = e.touches[0].clientY;
+      }
+    },
+    { passive: true }
+  );
+
+  gridEl.addEventListener(
+    "touchmove",
+    (e) => {
+      if (gridTouchStartY === null || !e.touches || e.touches.length !== 1) return;
+      if (renderedCount >= state.filteredProjects.length) return;
+
+      const swipeUpDistance = gridTouchStartY - e.touches[0].clientY;
+      if (swipeUpDistance < 28) return;
+
+      const now = Date.now();
+      if (now - lastWheelLoadTs < 550) return;
+
+      const rect = gridEl.getBoundingClientRect();
+      if (rect.bottom <= window.innerHeight + 240 && rect.bottom >= 120) {
+        lastWheelLoadTs = now;
+        gridTouchStartY = e.touches[0].clientY;
+        const prevCount = renderedCount;
+        appendNextBatch(4, true);
+
+        // Immediately preload the next newly added card so scrolling into it plays right away
+        if (isTouchDevice) {
+          const allCards = gridEl.querySelectorAll(".project-card");
+          for (let i = prevCount; i < Math.min(prevCount + 2, allCards.length); i += 1) {
+            if (allCards[i]._previewCtrl && typeof allCards[i]._previewCtrl.preload === "function") {
+              allCards[i]._previewCtrl.preload();
+            }
+          }
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  gridEl.addEventListener(
+    "touchend",
+    () => {
+      gridTouchStartY = null;
     },
     { passive: true }
   );
