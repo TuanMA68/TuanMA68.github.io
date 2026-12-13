@@ -803,6 +803,30 @@ button {
   gap: 56px;
 }
 
+/* Smooth glide-open container for newly loaded project rows */
+.work-row-drawer {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-10px);
+  will-change: max-height, opacity, transform;
+  transition:
+    max-height 0.62s var(--ease-out-expo),
+    opacity 0.52s var(--ease-out-expo),
+    transform 0.56s var(--ease-out-expo);
+}
+
+.work-row-drawer.is-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.work-row-drawer.is-settled {
+  max-height: none !important;
+  overflow: visible;
+  will-change: auto;
+}
+
 .work-row,
 .work-row[data-lead="wide"],
 .work-row[data-lead="even"],

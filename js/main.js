@@ -618,7 +618,7 @@
     return link;
   }
 
-  function appendNextBatch(batchLimit = LOAD_MORE_STEP) {
+  function appendNextBatch(batchLimit = LOAD_MORE_STEP, animateSlide = false) {
     const projects = state.filteredProjects;
     if (renderedCount >= projects.length) {
       updateToggleAllBtn();
@@ -626,23 +626,58 @@
     }
 
     const end = Math.min(renderedCount + batchLimit, projects.length);
-    const fragment = document.createDocumentFragment();
+    const drawersToOpen = [];
 
     for (let i = renderedCount; i < end; i += 2) {
       const row = document.createElement("div");
       row.className = "work-row";
       row.dataset.lead = "even";
 
-      row.appendChild(createCardElement(projects[i], i));
+      const cardA = createCardElement(projects[i], i);
+      if (animateSlide) cardA.classList.add("is-visible");
+      row.appendChild(cardA);
+
       if (i + 1 < end) {
-        row.appendChild(createCardElement(projects[i + 1], i + 1));
+        const cardB = createCardElement(projects[i + 1], i + 1);
+        if (animateSlide) cardB.classList.add("is-visible");
+        row.appendChild(cardB);
       }
-      fragment.appendChild(row);
+
+      if (animateSlide) {
+        const drawer = document.createElement("div");
+        drawer.className = "work-row-drawer";
+        drawer.appendChild(row);
+        gridEl.appendChild(drawer);
+        drawersToOpen.push(drawer);
+      } else {
+        gridEl.appendChild(row);
+      }
     }
 
     renderedCount = end;
-    gridEl.appendChild(fragment);
-    observeReveals(gridEl);
+
+    if (drawersToOpen.length > 0) {
+      // Force layout at max-height: 0, then glide smoothly to full height
+      drawersToOpen.forEach((drawer) => {
+        const targetH = drawer.scrollHeight;
+        drawer.style.maxHeight = "0px";
+        // eslint-disable-next-line no-unused-expressions
+        drawer.offsetHeight;
+        requestAnimationFrame(() => {
+          drawer.style.maxHeight = `${targetH}px`;
+          drawer.classList.add("is-open");
+        });
+        const onDone = (ev) => {
+          if (ev.propertyName !== "max-height") return;
+          drawer.classList.add("is-settled");
+          drawer.removeEventListener("transitionend", onDone);
+        };
+        drawer.addEventListener("transitionend", onDone);
+      });
+    } else {
+      observeReveals(gridEl);
+    }
+
     updateToggleAllBtn();
   }
 
@@ -652,8 +687,8 @@
     renderedCount = 0;
     gridEl.innerHTML = "";
 
-    // Render initial 6 cards (3 rows) so scrolling down reaches Capabilities & Contact naturally
-    appendNextBatch(INITIAL_COUNT);
+    // Render initial 6 cards (3 rows) immediately without slide animation
+    appendNextBatch(INITIAL_COUNT, false);
   }
 
   // Only load +1 row when cursor is over #work-grid, lower edge is visible, and scrolling down
@@ -670,7 +705,7 @@
       // Trigger only when the bottom of #work-grid is already clearly inside the viewport
       if (rect.bottom <= window.innerHeight - 20 && rect.bottom >= 180) {
         lastWheelLoadTs = now;
-        appendNextBatch(LOAD_MORE_STEP);
+        appendNextBatch(LOAD_MORE_STEP, true);
       }
     },
     { passive: true }
@@ -683,7 +718,7 @@
         const workSec = document.getElementById("work");
         if (workSec) workSec.scrollIntoView({ behavior: "smooth" });
       } else {
-        appendNextBatch(state.filteredProjects.length - renderedCount);
+        appendNextBatch(state.filteredProjects.length - renderedCount, true);
       }
     });
   }
