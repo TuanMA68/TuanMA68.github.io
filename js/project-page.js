@@ -114,12 +114,41 @@
     });
   }
 
+  function navigateToUrl(url, openNewTab) {
+    if (!url) return;
+    if (openNewTab) {
+      window.open(url, "_blank", "noopener,noreferrer");
+    } else {
+      window.location.href = url;
+    }
+  }
+
+  function bindCardNavigation(el, url) {
+    el.addEventListener("click", (e) => {
+      navigateToUrl(url, e.ctrlKey || e.metaKey || e.shiftKey);
+    });
+    el.addEventListener("auxclick", (e) => {
+      if (e.button === 1) {
+        e.preventDefault();
+        navigateToUrl(url, true);
+      }
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        navigateToUrl(url, e.ctrlKey || e.metaKey);
+      }
+    });
+  }
+
   function buildMoreWorkCard(project) {
-    const link = document.createElement("a");
+    const link = document.createElement("article");
     link.className = "project-card reveal";
-    link.href = `project.html?id=${encodeURIComponent(project.id)}`;
+    link.setAttribute("role", "link");
+    link.tabIndex = 0;
     link.setAttribute("aria-label", `View ${project.client}: ${project.projectName}`);
 
+    const targetUrl = `project.html?id=${encodeURIComponent(project.id)}`;
     const isGifClass = project.kind === "gif" ? "is-gif" : "";
     const badgeText = project.kind === "gif" ? "GIF · LOOP" : project.category;
 
@@ -167,6 +196,7 @@
     }
 
     attachHoverPreview(link, project);
+    bindCardNavigation(link, targetUrl);
     return link;
   }
 
@@ -262,10 +292,13 @@
 
       galleryGrid.innerHTML = "";
       sameClient.slice(0, 6).forEach((item) => {
-        const tile = document.createElement("a");
+        const tile = document.createElement("div");
         tile.className = "case-gallery-tile";
-        tile.href = `project.html?id=${encodeURIComponent(item.id)}`;
+        tile.setAttribute("role", "link");
+        tile.tabIndex = 0;
         tile.setAttribute("aria-label", `Open ${item.projectName}`);
+
+        const targetUrl = `project.html?id=${encodeURIComponent(item.id)}`;
 
         tile.innerHTML = `
           <div class="card-media ${item.kind === "gif" ? "is-gif" : ""}">
@@ -300,6 +333,7 @@
         }
 
         attachHoverPreview(tile, item);
+        bindCardNavigation(tile, targetUrl);
         galleryGrid.appendChild(tile);
       });
     }

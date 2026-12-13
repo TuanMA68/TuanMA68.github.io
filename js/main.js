@@ -375,6 +375,38 @@
     return matches.find((p) => p.featured) || matches[0];
   }
 
+  function navigateToUrl(url, openNewTab) {
+    if (!url) return;
+    if (url.startsWith("#")) {
+      const target = document.querySelector(url);
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (openNewTab) {
+      window.open(url, "_blank", "noopener,noreferrer");
+    } else {
+      window.location.href = url;
+    }
+  }
+
+  function bindCardNavigation(el, url) {
+    el.addEventListener("click", (e) => {
+      navigateToUrl(url, e.ctrlKey || e.metaKey || e.shiftKey);
+    });
+    el.addEventListener("auxclick", (e) => {
+      if (e.button === 1) {
+        e.preventDefault();
+        navigateToUrl(url, true);
+      }
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        navigateToUrl(url, e.ctrlKey || e.metaKey);
+      }
+    });
+  }
+
   function renderMarquee(clients) {
     const baseItems = clients.length > 0 ? clients : ["Animation", "Motion"];
     const repeated = [];
@@ -385,10 +417,8 @@
     const groupHtml = repeated
       .map((name) => {
         const lead = getLeadProjectForClient(name);
-        if (lead) {
-          return `<a href="project.html?id=${encodeURIComponent(lead.id)}" class="marquee-item">${escapeHtml(name)}</a>`;
-        }
-        return `<a href="#work" class="marquee-item">${escapeHtml(name)}</a>`;
+        const target = lead ? `project.html?id=${encodeURIComponent(lead.id)}` : "#work";
+        return `<span role="link" tabindex="0" data-href="${escapeAttr(target)}" class="marquee-item">${escapeHtml(name)}</span>`;
       })
       .join("");
 
@@ -396,6 +426,28 @@
       <div class="marquee-group">${groupHtml}</div>
       <div class="marquee-group" aria-hidden="true">${groupHtml}</div>
     `;
+  }
+
+  if (marqueeEl) {
+    marqueeEl.addEventListener("click", (e) => {
+      const item = e.target.closest(".marquee-item[data-href]");
+      if (!item) return;
+      navigateToUrl(item.dataset.href, e.ctrlKey || e.metaKey || e.shiftKey);
+    });
+    marqueeEl.addEventListener("auxclick", (e) => {
+      if (e.button !== 1) return;
+      const item = e.target.closest(".marquee-item[data-href]");
+      if (!item) return;
+      e.preventDefault();
+      navigateToUrl(item.dataset.href, true);
+    });
+    marqueeEl.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const item = e.target.closest(".marquee-item[data-href]");
+      if (!item) return;
+      e.preventDefault();
+      navigateToUrl(item.dataset.href, e.ctrlKey || e.metaKey);
+    });
   }
 
   function renderCategoryFilters() {
@@ -559,11 +611,13 @@
   }
 
   function createCardElement(project, index) {
-    const link = document.createElement("a");
+    const link = document.createElement("article");
     link.className = "project-card reveal";
-    link.href = `project.html?id=${encodeURIComponent(project.id)}`;
+    link.setAttribute("role", "link");
+    link.tabIndex = 0;
     link.setAttribute("aria-label", `Open ${project.client}: ${project.projectName}`);
 
+    const targetUrl = `project.html?id=${encodeURIComponent(project.id)}`;
     const isGifClass = project.kind === "gif" ? "is-gif" : "";
     const badgeText = project.kind === "gif" ? "GIF · LOOP" : project.category;
     const priorityAttr = index < 2 ? 'fetchpriority="high"' : "";
@@ -625,6 +679,7 @@
     }
 
     attachHoverVideoPreview(link, project);
+    bindCardNavigation(link, targetUrl);
     return link;
   }
 
