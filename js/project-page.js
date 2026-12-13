@@ -46,6 +46,7 @@
   }
 
   function attachHoverPreview(cardEl, project) {
+    if (window.matchMedia && window.matchMedia("(hover: none)").matches) return;
     const mediaBox = cardEl.querySelector(".card-media");
     if (!mediaBox) return;
 

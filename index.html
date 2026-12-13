@@ -105,13 +105,14 @@
           >
             <video
               class="hero-reel-video"
-              src="assets/reels/1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ.mp4"
-              poster="https://lh3.googleusercontent.com/d/1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ=w1600"
+              data-src-desktop="assets/reels/1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ.mp4"
+              data-src-mobile="assets/reels/mobile/1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ.mp4"
+              data-poster-id="1Y7p-sIys4At6nuu3dwDN111rSZOni2eJ"
               autoplay
               muted
               loop
               playsinline
-              preload="auto"
+              preload="metadata"
             ></video>
             <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-panel-meta">
@@ -133,13 +134,14 @@
           >
             <video
               class="hero-reel-video"
-              src="assets/reels/1UbHHPtYDWLK1-1NOBzA8lUb65yJofm-4.mp4"
-              poster="https://lh3.googleusercontent.com/d/1UbHHPtYDWLK1-1NOBzA8lUb65yJofm-4=w1600"
+              data-src-desktop="assets/reels/1UbHHPtYDWLK1-1NOBzA8lUb65yJofm-4.mp4"
+              data-src-mobile="assets/reels/mobile/1UbHHPtYDWLK1-1NOBzA8lUb65yJofm-4.mp4"
+              data-poster-id="1UbHHPtYDWLK1-1NOBzA8lUb65yJofm-4"
               autoplay
               muted
               loop
               playsinline
-              preload="auto"
+              preload="metadata"
             ></video>
             <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-panel-meta">
@@ -161,13 +163,14 @@
           >
             <video
               class="hero-reel-video"
-              src="assets/reels/1X6JWsRlZ1AP3lCKtbE94eNf8DV8PCqvt.mp4"
-              poster="https://lh3.googleusercontent.com/d/1X6JWsRlZ1AP3lCKtbE94eNf8DV8PCqvt=w1600"
+              data-src-desktop="assets/reels/1X6JWsRlZ1AP3lCKtbE94eNf8DV8PCqvt.mp4"
+              data-src-mobile="assets/reels/mobile/1X6JWsRlZ1AP3lCKtbE94eNf8DV8PCqvt.mp4"
+              data-poster-id="1X6JWsRlZ1AP3lCKtbE94eNf8DV8PCqvt"
               autoplay
               muted
               loop
               playsinline
-              preload="auto"
+              preload="metadata"
             ></video>
             <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-panel-meta">
@@ -177,6 +180,25 @@
             </div>
           </div>
         </div>
+        <script>
+          (function () {
+            var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            var saveData = Boolean(conn && (conn.saveData || /(^2g|^slow-2g|^3g)$/i.test(conn.effectiveType || "")));
+            var isMobile =
+              saveData ||
+              window.matchMedia("(max-width: 768px)").matches ||
+              window.matchMedia("(pointer: coarse)").matches ||
+              /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+            window.__IS_MOBILE_CLIENT__ = isMobile;
+            var posterSize = isMobile ? "w640" : "w1600";
+            document.querySelectorAll(".hero-reel-video").forEach(function (v) {
+              var pid = v.getAttribute("data-poster-id");
+              if (pid) v.poster = "https://lh3.googleusercontent.com/d/" + pid + "=" + posterSize;
+              v.preload = isMobile ? "metadata" : "auto";
+              v.src = isMobile ? v.getAttribute("data-src-mobile") : v.getAttribute("data-src-desktop");
+            });
+          })();
+        </script>
 
         <!-- Draggable Split Divider 1 (between Animation & Motion) -->
         <div

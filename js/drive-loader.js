@@ -166,6 +166,22 @@
     "1X6JWsRlZ1AP3lCKtbE94eNf8DV8PCqvt"
   ]);
 
+  function isMobileClient() {
+    if (typeof global.__IS_MOBILE_CLIENT__ === "boolean") return global.__IS_MOBILE_CLIENT__;
+    try {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const saveData = Boolean(conn && (conn.saveData || /(^2g|^slow-2g|^3g)$/i.test(conn.effectiveType || "")));
+      return (
+        saveData ||
+        (global.matchMedia && global.matchMedia("(max-width: 768px)").matches) ||
+        (global.matchMedia && global.matchMedia("(pointer: coarse)").matches) ||
+        /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
   function getHoverPreviewUrl(id, kind) {
     if (kind === "gif") return `https://lh3.googleusercontent.com/d/${id}`;
     if (LOCAL_PREVIEW_IDS.has(id)) return `assets/previews/${id}.mp4`;
@@ -173,7 +189,9 @@
   }
 
   function getReelVideoUrl(id) {
-    if (LOCAL_REEL_IDS.has(id)) return `assets/reels/${id}.mp4`;
+    if (LOCAL_REEL_IDS.has(id)) {
+      return isMobileClient() ? `assets/reels/mobile/${id}.mp4` : `assets/reels/${id}.mp4`;
+    }
     return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
   }
 
@@ -252,6 +270,7 @@
     }
 
     const id = file.id;
+    const thumbSize = isMobileClient() ? "w640" : "w1600";
     return {
       id,
       categoryRaw,
@@ -271,8 +290,8 @@
       directVideoUrl: `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,
       reelVideoUrl: getReelVideoUrl(id),
       hoverPreviewUrl: getHoverPreviewUrl(id, kind),
-      thumbnailUrl: `https://lh3.googleusercontent.com/d/${id}=w1600`,
-      thumbnailFallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1600`,
+      thumbnailUrl: `https://lh3.googleusercontent.com/d/${id}=${thumbSize}`,
+      thumbnailFallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=${thumbSize}`,
       gifUrl: `https://lh3.googleusercontent.com/d/${id}`
     };
   }
