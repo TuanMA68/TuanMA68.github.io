@@ -442,7 +442,7 @@
      6. Progressive Top-to-Bottom 2-Column Grid + Hover-to-Load-and-Play
      ------------------------------------------------------------------------ */
   const INITIAL_COUNT = 6; // 3 rows initially so user can scroll smoothly to Contact
-  const LOAD_MORE_STEP = 4; // +2 rows when scrolling down at the bottom while hovering #work-grid
+  const LOAD_MORE_STEP = 2; // +1 row at a time so the lower section stays within easy reach
   let renderedCount = 0;
   let lastWheelLoadTs = 0;
 
@@ -656,19 +656,19 @@
     appendNextBatch(INITIAL_COUNT);
   }
 
-  // Only load more projects when cursor is directly over #work-grid, near its bottom, and scrolling down
+  // Only load +1 row when cursor is over #work-grid, lower edge is visible, and scrolling down
   gridEl.addEventListener(
     "wheel",
     (e) => {
-      if (e.deltaY <= 20) return;
+      if (e.deltaY <= 25) return;
       if (renderedCount >= state.filteredProjects.length) return;
 
       const now = Date.now();
-      if (now - lastWheelLoadTs < 450) return;
+      if (now - lastWheelLoadTs < 650) return;
 
       const rect = gridEl.getBoundingClientRect();
-      // Only trigger when the bottom of #work-grid is visible near/inside the viewport
-      if (rect.bottom <= window.innerHeight + 140 && rect.bottom >= 160) {
+      // Trigger only when the bottom of #work-grid is already clearly inside the viewport
+      if (rect.bottom <= window.innerHeight - 20 && rect.bottom >= 180) {
         lastWheelLoadTs = now;
         appendNextBatch(LOAD_MORE_STEP);
       }
