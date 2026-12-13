@@ -1064,10 +1064,11 @@
 
     const finishDockDrag = () => {
       if (!isMobileSheetMode() || !lowerSheet || dockTouchStartY === null) return;
-      const shouldOpen = dockDeltaUp >= 32;
+      const moved = dockDeltaUp;
       dockTouchStartY = null;
       dockDeltaUp = 0;
-      if (shouldOpen) {
+      if (moved <= 4) return; // Let the click handler handle clean taps
+      if (moved >= 32) {
         openLowerSheet();
       } else {
         closeLowerSheet();
@@ -1078,12 +1079,22 @@
     lowerDock.addEventListener("touchcancel", finishDockDrag, { passive: true });
 
     lowerDock.addEventListener("click", (e) => {
-      if (isTouchDevice) {
-        // On mobile, disable tap navigation on the bottom dock so only swipe-up opens the sheet
-        e.preventDefault();
+      const anchor = e.target.closest("a[href]");
+      if (isMobileSheetMode()) {
+        if (anchor) {
+          const href = anchor.getAttribute("href") || "";
+          if (href.startsWith("#")) {
+            e.preventDefault();
+            openLowerSheet(href);
+          }
+          // External links like "Email me" open normally
+          return;
+        }
+        // Tapped anywhere else on the bottom dock bar -> open overlay sheet
+        openLowerSheet();
         return;
       }
-      const anchor = e.target.closest("a[href]");
+
       if (anchor) {
         const href = anchor.getAttribute("href") || "";
         if (href.startsWith("#")) {
