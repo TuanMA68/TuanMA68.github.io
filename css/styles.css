@@ -1042,7 +1042,72 @@ button {
   color: var(--fg);
 }
 
+.lower-sheet-handle {
+  display: none;
+}
+
 @media (max-width: 767px) {
+  .work-section {
+    padding-bottom: 96px;
+  }
+
+  .lower-sections-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--header-h);
+    bottom: 0;
+    z-index: 75;
+    background-color: var(--bg);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.65);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    transform: translateY(100%);
+    pointer-events: none;
+    visibility: hidden;
+    transition: transform 0.42s var(--ease-out-expo), visibility 0s linear 0.42s;
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+  }
+
+  .lower-sections-sheet.is-dragging {
+    transition: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .lower-sections-sheet.is-open {
+    transform: translateY(0);
+    pointer-events: auto;
+    visibility: visible;
+    transition: transform 0.42s var(--ease-out-expo), visibility 0s linear 0s;
+  }
+
+  .lower-sections-sheet .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lower-sheet-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 12px 0 8px;
+    background: linear-gradient(to bottom, rgba(19, 19, 20, 0.98) 70%, rgba(19, 19, 20, 0));
+    touch-action: none;
+  }
+
+  .lower-sheet-handle span {
+    width: 42px;
+    height: 4px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.34);
+  }
+
   .lower-dock {
     padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
     background: rgba(24, 24, 27, 0.96);

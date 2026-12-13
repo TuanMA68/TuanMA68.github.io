@@ -54,22 +54,33 @@
      1. Header Scroll State & Active Nav Highlight
      ------------------------------------------------------------------------ */
   const lowerDock = document.getElementById("lower-dock");
+  const lowerSheet = document.getElementById("lower-sections-sheet");
+  const lowerSheetHandle = document.getElementById("lower-sheet-handle");
   const capabilitiesSec = document.getElementById("capabilities");
+
+  function isMobileSheetMode() {
+    return window.matchMedia && window.matchMedia("(max-width: 767px)").matches;
+  }
 
   function updateHeaderState() {
     if (!heroReel || !header) return;
     const threshold = Math.max(120, heroReel.offsetHeight - 88);
-    if (window.scrollY > threshold) {
+    const sheetOpen = Boolean(lowerSheet && lowerSheet.classList.contains("is-open"));
+    if (window.scrollY > threshold || sheetOpen) {
       header.classList.add("nav-solid");
     } else {
       header.classList.remove("nav-solid");
     }
 
     if (lowerDock && capabilitiesSec) {
-      const capTop = capabilitiesSec.getBoundingClientRect().top;
-      const inLower = capTop <= window.innerHeight - 40;
       const aboveWork = window.scrollY < threshold * 0.5;
-      lowerDock.classList.toggle("is-hidden", inLower || aboveWork);
+      if (isMobileSheetMode()) {
+        lowerDock.classList.toggle("is-hidden", aboveWork || sheetOpen);
+      } else {
+        const capTop = capabilitiesSec.getBoundingClientRect().top;
+        const inLower = capTop <= window.innerHeight - 40;
+        lowerDock.classList.toggle("is-hidden", inLower || aboveWork);
+      }
     }
   }
 
@@ -953,7 +964,6 @@
   );
 
   // Mobile: continuously load +2 projects smoothly ONLY when scrolling DOWN through #work-grid
-  // (never when swiping down from Capabilities/About/Contact back up to Work)
   let suppressMobileAutoLoadUntil = 0;
   let lastMobileScrollY = window.scrollY;
 
@@ -963,13 +973,9 @@
     lastMobileScrollY = currentScrollY;
 
     if (!isTouchDevice || !isScrollingDown) return;
+    if (lowerSheet && lowerSheet.classList.contains("is-open")) return;
     if (Date.now() < suppressMobileAutoLoadUntil) return;
     if (renderedCount >= state.filteredProjects.length) return;
-
-    // Do not auto-load if user is already viewing the lower section (Capabilities+)
-    if (capabilitiesSec && capabilitiesSec.getBoundingClientRect().top <= window.innerHeight * 0.45) {
-      return;
-    }
 
     const now = Date.now();
     if (now - lastWheelLoadTs < 520) return;
@@ -994,17 +1000,47 @@
     window.addEventListener("scroll", maybeLoadMoreOnMobile, { passive: true });
   }
 
-  // Mobile bottom dock: swipe UP on the bar to pull the lower sections into view (ignore taps)
+  // Mobile Bottom Sheet Overlay: slides UP over Work without moving Work underneath
+  function openLowerSheet(targetSelector) {
+    if (!lowerSheet || !isMobileSheetMode()) return;
+    lowerSheet.classList.remove("is-dragging");
+    lowerSheet.style.transform = "";
+    lowerSheet.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    updateHeaderState();
+
+    if (targetSelector) {
+      const target = lowerSheet.querySelector(targetSelector);
+      if (target) {
+        requestAnimationFrame(() => {
+          lowerSheet.scrollTo({ top: Math.max(0, target.offsetTop - 24), behavior: "smooth" });
+        });
+      }
+    } else {
+      lowerSheet.scrollTop = 0;
+    }
+  }
+
+  function closeLowerSheet() {
+    if (!lowerSheet) return;
+    lowerSheet.classList.remove("is-dragging", "is-open");
+    lowerSheet.style.transform = "";
+    document.body.style.overflow = "";
+    suppressMobileAutoLoadUntil = Date.now() + 800;
+    updateHeaderState();
+  }
+
   if (lowerDock) {
     let dockTouchStartY = null;
-    let dockSwipeTriggered = false;
+    let dockDeltaUp = 0;
 
     lowerDock.addEventListener(
       "touchstart",
       (e) => {
+        if (!isMobileSheetMode() || !lowerSheet) return;
         if (e.touches && e.touches.length === 1) {
           dockTouchStartY = e.touches[0].clientY;
-          dockSwipeTriggered = false;
+          dockDeltaUp = 0;
         }
       },
       { passive: true }
@@ -1013,30 +1049,37 @@
     lowerDock.addEventListener(
       "touchmove",
       (e) => {
-        if (dockTouchStartY === null || dockSwipeTriggered || !e.touches || e.touches.length !== 1) return;
-        const deltaUp = dockTouchStartY - e.touches[0].clientY;
-        if (deltaUp >= 24) {
-          dockSwipeTriggered = true;
-          suppressMobileAutoLoadUntil = Date.now() + 2000;
-          if (capabilitiesSec) {
-            capabilitiesSec.scrollIntoView({ behavior: "smooth" });
-          }
+        if (!isMobileSheetMode() || !lowerSheet || dockTouchStartY === null) return;
+        if (!e.touches || e.touches.length !== 1) return;
+        dockDeltaUp = Math.max(0, dockTouchStartY - e.touches[0].clientY);
+        if (dockDeltaUp > 4) {
+          lowerSheet.classList.add("is-dragging");
+          const sheetH = lowerSheet.offsetHeight || window.innerHeight;
+          const offset = Math.max(0, sheetH - dockDeltaUp);
+          lowerSheet.style.transform = `translateY(${offset}px)`;
         }
       },
       { passive: true }
     );
 
-    lowerDock.addEventListener(
-      "touchend",
-      () => {
-        dockTouchStartY = null;
-      },
-      { passive: true }
-    );
+    const finishDockDrag = () => {
+      if (!isMobileSheetMode() || !lowerSheet || dockTouchStartY === null) return;
+      const shouldOpen = dockDeltaUp >= 32;
+      dockTouchStartY = null;
+      dockDeltaUp = 0;
+      if (shouldOpen) {
+        openLowerSheet();
+      } else {
+        closeLowerSheet();
+      }
+    };
+
+    lowerDock.addEventListener("touchend", finishDockDrag, { passive: true });
+    lowerDock.addEventListener("touchcancel", finishDockDrag, { passive: true });
 
     lowerDock.addEventListener("click", (e) => {
       if (isTouchDevice) {
-        // On mobile, disable tap navigation on the bottom dock so only swipe-up triggers it
+        // On mobile, disable tap navigation on the bottom dock so only swipe-up opens the sheet
         e.preventDefault();
         return;
       }
@@ -1052,11 +1095,91 @@
     });
   }
 
-  // Also pause mobile auto-load briefly when user taps top/mobile nav links to lower sections
-  document.querySelectorAll('#desktop-nav a[href^="#"], #mobile-menu a[href^="#"]').forEach((a) => {
-    a.addEventListener("click", () => {
-      suppressMobileAutoLoadUntil = Date.now() + 1600;
+  // Swipe DOWN from top of #lower-sections-sheet (or its drag handle) to smoothly slide it back down
+  if (lowerSheet) {
+    let sheetTouchStartY = null;
+    let sheetDeltaDown = 0;
+    let sheetDragging = false;
+
+    lowerSheet.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!isMobileSheetMode() || !lowerSheet.classList.contains("is-open")) return;
+        if (e.touches && e.touches.length === 1) {
+          const onHandle = Boolean(lowerSheetHandle && lowerSheetHandle.contains(e.target));
+          if (onHandle || lowerSheet.scrollTop <= 2) {
+            sheetTouchStartY = e.touches[0].clientY;
+            sheetDeltaDown = 0;
+            sheetDragging = false;
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    lowerSheet.addEventListener(
+      "touchmove",
+      (e) => {
+        if (sheetTouchStartY === null || !e.touches || e.touches.length !== 1) return;
+        const delta = e.touches[0].clientY - sheetTouchStartY;
+        if (delta > 6 && (lowerSheet.scrollTop <= 2 || (lowerSheetHandle && lowerSheetHandle.contains(e.target)))) {
+          sheetDragging = true;
+          sheetDeltaDown = delta;
+          lowerSheet.classList.add("is-dragging");
+          lowerSheet.style.transform = `translateY(${delta}px)`;
+        } else if (!sheetDragging && delta < -4) {
+          // User is scrolling down inside the sheet content; cancel dismiss tracking
+          sheetTouchStartY = null;
+        }
+      },
+      { passive: true }
+    );
+
+    const finishSheetDrag = () => {
+      if (sheetTouchStartY === null) return;
+      const shouldClose = sheetDragging && sheetDeltaDown >= 55;
+      sheetTouchStartY = null;
+      sheetDeltaDown = 0;
+      sheetDragging = false;
+      if (shouldClose) {
+        closeLowerSheet();
+      } else {
+        lowerSheet.classList.remove("is-dragging");
+        lowerSheet.style.transform = "";
+      }
+    };
+
+    lowerSheet.addEventListener("touchend", finishSheetDrag, { passive: true });
+    lowerSheet.addEventListener("touchcancel", finishSheetDrag, { passive: true });
+
+    // Back-to-top link inside footer closes the sheet smoothly on mobile
+    lowerSheet.querySelectorAll('a[href="#top"]').forEach((a) => {
+      a.addEventListener("click", () => {
+        if (isMobileSheetMode()) closeLowerSheet();
+      });
     });
+  }
+
+  // Mobile menu links open the overlay sheet for Capabilities / About / Contact, or close it for Work
+  document.querySelectorAll('#mobile-menu a[href^="#"]').forEach((a) => {
+    a.addEventListener("click", (e) => {
+      const href = a.getAttribute("href") || "";
+      if (!isMobileSheetMode()) return;
+      if (href === "#capabilities" || href === "#about" || href === "#contact") {
+        e.preventDefault();
+        openLowerSheet(href);
+      } else {
+        closeLowerSheet();
+      }
+    });
+  });
+
+  // Reset sheet state if viewport resizes from mobile to desktop
+  window.addEventListener("resize", () => {
+    if (!isMobileSheetMode() && lowerSheet && lowerSheet.classList.contains("is-open")) {
+      closeLowerSheet();
+    }
+    updateHeaderState();
   });
 
   if (toggleAllBtn) {
