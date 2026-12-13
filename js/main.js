@@ -53,6 +53,9 @@
   /* ------------------------------------------------------------------------
      1. Header Scroll State & Active Nav Highlight
      ------------------------------------------------------------------------ */
+  const lowerDock = document.getElementById("lower-dock");
+  const capabilitiesSec = document.getElementById("capabilities");
+
   function updateHeaderState() {
     if (!heroReel || !header) return;
     const threshold = Math.max(120, heroReel.offsetHeight - 88);
@@ -60,6 +63,13 @@
       header.classList.add("nav-solid");
     } else {
       header.classList.remove("nav-solid");
+    }
+
+    if (lowerDock && capabilitiesSec) {
+      const capTop = capabilitiesSec.getBoundingClientRect().top;
+      const inLower = capTop <= window.innerHeight - 40;
+      const aboveWork = window.scrollY < threshold * 0.5;
+      lowerDock.classList.toggle("is-hidden", inLower || aboveWork);
     }
   }
 

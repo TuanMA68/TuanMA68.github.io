@@ -722,7 +722,7 @@ button {
    ========================================================================== */
 .work-section {
   padding-top: 16px;
-  padding-bottom: 64px;
+  padding-bottom: 28px;
   scroll-margin-top: var(--header-h);
 }
 
@@ -987,17 +987,7 @@ button {
 }
 
 .work-footer-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 40;
   margin-top: 32px;
-  padding-block: 16px;
-  padding-inline: var(--page-x);
-  margin-inline: calc(var(--page-x) * -1);
-  background: rgba(19, 19, 20, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1006,41 +996,88 @@ button {
 }
 
 /* ==========================================================================
-   Capabilities Section
+   Fixed Bottom Quick-Jump Bar (Capabilities · About · Contact)
+   ========================================================================== */
+.lower-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 12px var(--page-x);
+  background: rgba(19, 19, 20, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform 0.28s var(--ease-out-expo), opacity 0.24s ease;
+}
+
+.lower-dock.is-hidden {
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lower-dock-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
+
+.lower-dock-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.16s ease;
+}
+
+.lower-dock-link:hover {
+  color: var(--fg);
+}
+
+/* ==========================================================================
+   Capabilities Section (1/3 tightened vertical rhythm)
    ========================================================================== */
 .capabilities-section {
-  padding-block: 112px;
+  padding-block: 38px;
   border-top: 1px solid var(--border);
   scroll-margin-top: var(--header-h);
 }
 
 .section-kicker {
-  margin-bottom: 24px;
+  margin-bottom: 10px;
 }
 
 .capabilities-intro {
   max-width: 28ch;
-  margin-bottom: 64px;
+  margin-bottom: 24px;
 }
 
 .capabilities-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px 32px;
+  gap: 24px 32px;
 }
 
 .capability-col {
-  padding-top: 24px;
+  padding-top: 16px;
   border-top: 1px solid rgba(241, 241, 240, 0.28);
 }
 
 .capability-col h3 {
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .capability-col p {
   color: var(--muted);
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 .capability-list {
@@ -1053,10 +1090,10 @@ button {
 }
 
 /* ==========================================================================
-   About Section
+   About Section (1/3 tightened vertical rhythm)
    ========================================================================== */
 .about-section {
-  padding-block: 112px;
+  padding-block: 38px;
   border-top: 1px solid var(--border);
   scroll-margin-top: var(--header-h);
 }
@@ -1064,23 +1101,23 @@ button {
 .about-grid {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  gap: 48px 64px;
+  gap: 24px 64px;
   align-items: start;
 }
 
 .about-copy {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
 .about-stats {
-  margin-top: 16px;
-  padding-top: 24px;
+  margin-top: 12px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 20px;
 }
 
 .stat-value {
@@ -1097,11 +1134,10 @@ button {
 }
 
 /* ==========================================================================
-   Pre-Footer CTA & Footer (ravie.co 3-column layout)
+   Pre-Footer CTA & Footer (1/3 tightened vertical rhythm)
    ========================================================================== */
 .prefooter-cta {
-  padding-top: 96px;
-  padding-bottom: 112px;
+  padding-block: 38px;
   border-top: 1px solid var(--border);
   scroll-margin-top: var(--header-h);
 }
@@ -1111,12 +1147,12 @@ button {
 }
 
 .prefooter-cta .btn-primary {
-  margin-top: 32px;
+  margin-top: 20px;
 }
 
 .site-footer {
   border-top: 1px solid var(--border);
-  padding-block: 88px;
+  padding-block: 36px;
 }
 
 .footer-grid {
@@ -1373,15 +1409,15 @@ button {
 
   .capabilities-section,
   .about-section {
-    padding-block: 72px;
+    padding-block: 28px;
   }
 
   .prefooter-cta {
-    padding-block: 72px;
+    padding-block: 28px;
   }
 
   .site-footer {
-    padding-block: 64px;
+    padding-block: 28px;
   }
 }
 
