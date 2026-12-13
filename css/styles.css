@@ -1601,6 +1601,28 @@ button {
     padding-bottom: 36px;
   }
 
+  .case-media-stage {
+    aspect-ratio: 16 / 10;
+    min-height: 240px;
+  }
+
+  .case-media-stage.is-fitted {
+    width: 100%;
+    max-width: 100%;
+    height: min(72vh, 560px);
+    min-height: 360px;
+  }
+
+  .case-stage-iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 166.6667%;
+    height: 166.6667%;
+    transform: scale(0.6);
+    transform-origin: top left;
+  }
+
   .case-block {
     padding-block: 32px;
   }
