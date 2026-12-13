@@ -123,22 +123,46 @@
   /* ------------------------------------------------------------------------
      3. Dual Hero Autoplay Reels & Lightbox Launch
      ------------------------------------------------------------------------ */
+  function playHeroVideo(video) {
+    if (!video || state.heroPaused) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {});
+    }
+  }
+
   function ensureHeroAutoplay() {
     heroVideos.forEach((video) => {
-      video.muted = true;
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
-      }
+      playHeroVideo(video);
+      video.addEventListener("loadeddata", () => playHeroVideo(video), { once: true });
+      video.addEventListener("canplay", () => playHeroVideo(video), { once: true });
     });
   }
   ensureHeroAutoplay();
+
+  // Unlock mobile autoplay on first touch/scroll in case iOS/Android deferred initial play
+  const unlockMobileAutoplay = () => {
+    if (!state.heroPaused && heroReel) {
+      const rect = heroReel.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        heroVideos.forEach((v) => playHeroVideo(v));
+      }
+    }
+  };
+  window.addEventListener("touchstart", unlockMobileAutoplay, { once: true, passive: true });
+  window.addEventListener("pointerdown", unlockMobileAutoplay, { once: true, passive: true });
 
   function setHeroPaused(paused) {
     state.heroPaused = paused;
     heroVideos.forEach((v) => {
       if (paused) v.pause();
-      else v.play().catch(() => {});
+      else playHeroVideo(v);
     });
     heroToggleIcon.innerHTML = paused
       ? '<polygon points="7,5 20,12 7,19" />'
@@ -157,7 +181,7 @@
           if (state.heroPaused) return;
           heroVideos.forEach((v) => {
             if (entry.isIntersecting) {
-              v.play().catch(() => {});
+              playHeroVideo(v);
             } else {
               v.pause();
             }
@@ -529,15 +553,83 @@
         : t("work.viewAll", { n: total });
   }
 
+  const isTouchDevice = Boolean(
+    (window.matchMedia && window.matchMedia("(hover: none)").matches) ||
+      window.__IS_MOBILE_CLIENT__
+  );
+
+  const mobileVisibleCards = new Map();
+  let activeMobileCards = new Set();
+
+  function syncMobileAutoplayCards() {
+    if (!isTouchDevice) return;
+    const viewportMid = window.innerHeight * 0.5;
+    const candidates = [];
+
+    mobileVisibleCards.forEach((ratio, cardEl) => {
+      if (ratio < 0.3 || !document.body.contains(cardEl)) return;
+      const rect = cardEl.getBoundingClientRect();
+      const cardMid = rect.top + rect.height * 0.5;
+      candidates.push({ cardEl, dist: Math.abs(cardMid - viewportMid) });
+    });
+
+    candidates.sort((a, b) => a.dist - b.dist);
+    // Play the 1 card closest to the center of the phone screen for smooth decoding & fast loading
+    const nextActive = new Set(candidates.slice(0, 1).map((c) => c.cardEl));
+
+    activeMobileCards.forEach((cardEl) => {
+      if (!nextActive.has(cardEl) && cardEl._previewCtrl) {
+        cardEl._previewCtrl.stop();
+      }
+    });
+    nextActive.forEach((cardEl) => {
+      if (cardEl._previewCtrl) {
+        cardEl._previewCtrl.start();
+      }
+    });
+    activeMobileCards = nextActive;
+  }
+
+  const mobileCardObserver = isTouchDevice
+    ? new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
+              mobileVisibleCards.set(entry.target, entry.intersectionRatio);
+            } else {
+              mobileVisibleCards.delete(entry.target);
+            }
+          });
+          syncMobileAutoplayCards();
+        },
+        { threshold: [0, 0.3, 0.6], rootMargin: "-8% 0px -8% 0px" }
+      )
+    : null;
+
+  if (isTouchDevice) {
+    let scrollSyncTimer = null;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollSyncTimer) return;
+        scrollSyncTimer = setTimeout(() => {
+          scrollSyncTimer = null;
+          syncMobileAutoplayCards();
+        }, 120);
+      },
+      { passive: true }
+    );
+    window.addEventListener("touchstart", () => syncMobileAutoplayCards(), { once: true, passive: true });
+  }
+
   function attachHoverVideoPreview(cardEl, project) {
-    if (window.matchMedia && window.matchMedia("(hover: none)").matches) return;
     const mediaBox = cardEl.querySelector(".card-media");
     if (!mediaBox) return;
 
     let videoEl = null;
     let gifImgEl = null;
 
-    cardEl.addEventListener("mouseenter", () => {
+    function startPreview() {
       mediaBox.classList.remove("is-preview-error");
       mediaBox.classList.add("is-hovering");
 
@@ -567,8 +659,12 @@
         videoEl = document.createElement("video");
         videoEl.className = "card-hover-video";
         videoEl.muted = true;
+        videoEl.defaultMuted = true;
         videoEl.loop = true;
         videoEl.playsInline = true;
+        videoEl.setAttribute("muted", "");
+        videoEl.setAttribute("playsinline", "");
+        videoEl.setAttribute("webkit-playsinline", "");
         videoEl.preload = "auto";
         videoEl.src = project.hoverPreviewUrl;
 
@@ -601,14 +697,23 @@
       if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch(() => {});
       }
-    });
+    }
 
-    cardEl.addEventListener("mouseleave", () => {
+    function stopPreview() {
       mediaBox.classList.remove("is-hovering", "is-preview-playing", "is-preview-error");
       if (videoEl) {
         videoEl.pause();
       }
-    });
+    }
+
+    cardEl._previewCtrl = { start: startPreview, stop: stopPreview };
+
+    if (isTouchDevice && mobileCardObserver) {
+      mobileCardObserver.observe(cardEl);
+    } else {
+      cardEl.addEventListener("mouseenter", startPreview);
+      cardEl.addEventListener("mouseleave", stopPreview);
+    }
   }
 
   function createCardElement(project, index) {
@@ -750,6 +855,8 @@
     const projects = getVisibleProjects();
     state.filteredProjects = projects;
     renderedCount = 0;
+    mobileVisibleCards.clear();
+    activeMobileCards.clear();
     gridEl.innerHTML = "";
 
     // Render initial 6 cards (3 rows) immediately without slide animation

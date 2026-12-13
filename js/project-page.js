@@ -45,15 +45,81 @@
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
+  const isTouchDevice = Boolean(
+    (window.matchMedia && window.matchMedia("(hover: none)").matches) ||
+      window.__IS_MOBILE_CLIENT__
+  );
+
+  const mobileVisibleCards = new Map();
+  let activeMobileCards = new Set();
+
+  function syncMobileAutoplayCards() {
+    if (!isTouchDevice) return;
+    const viewportMid = window.innerHeight * 0.5;
+    const candidates = [];
+
+    mobileVisibleCards.forEach((ratio, cardEl) => {
+      if (ratio < 0.3 || !document.body.contains(cardEl)) return;
+      const rect = cardEl.getBoundingClientRect();
+      const cardMid = rect.top + rect.height * 0.5;
+      candidates.push({ cardEl, dist: Math.abs(cardMid - viewportMid) });
+    });
+
+    candidates.sort((a, b) => a.dist - b.dist);
+    const nextActive = new Set(candidates.slice(0, 1).map((c) => c.cardEl));
+
+    activeMobileCards.forEach((cardEl) => {
+      if (!nextActive.has(cardEl) && cardEl._previewCtrl) {
+        cardEl._previewCtrl.stop();
+      }
+    });
+    nextActive.forEach((cardEl) => {
+      if (cardEl._previewCtrl) {
+        cardEl._previewCtrl.start();
+      }
+    });
+    activeMobileCards = nextActive;
+  }
+
+  const mobileCardObserver = isTouchDevice
+    ? new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
+              mobileVisibleCards.set(entry.target, entry.intersectionRatio);
+            } else {
+              mobileVisibleCards.delete(entry.target);
+            }
+          });
+          syncMobileAutoplayCards();
+        },
+        { threshold: [0, 0.3, 0.6], rootMargin: "-8% 0px -8% 0px" }
+      )
+    : null;
+
+  if (isTouchDevice) {
+    let scrollSyncTimer = null;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollSyncTimer) return;
+        scrollSyncTimer = setTimeout(() => {
+          scrollSyncTimer = null;
+          syncMobileAutoplayCards();
+        }, 120);
+      },
+      { passive: true }
+    );
+  }
+
   function attachHoverPreview(cardEl, project) {
-    if (window.matchMedia && window.matchMedia("(hover: none)").matches) return;
     const mediaBox = cardEl.querySelector(".card-media");
     if (!mediaBox) return;
 
     let videoEl = null;
     let gifImgEl = null;
 
-    cardEl.addEventListener("mouseenter", () => {
+    function startPreview() {
       mediaBox.classList.remove("is-preview-error");
       mediaBox.classList.add("is-hovering");
       if (project.kind === "gif") {
@@ -82,8 +148,12 @@
         videoEl = document.createElement("video");
         videoEl.className = "card-hover-video";
         videoEl.muted = true;
+        videoEl.defaultMuted = true;
         videoEl.loop = true;
         videoEl.playsInline = true;
+        videoEl.setAttribute("muted", "");
+        videoEl.setAttribute("playsinline", "");
+        videoEl.setAttribute("webkit-playsinline", "");
         videoEl.preload = "auto";
         videoEl.src = project.hoverPreviewUrl;
 
@@ -105,14 +175,23 @@
       }
       const p = videoEl.play();
       if (p && typeof p.catch === "function") p.catch(() => {});
-    });
+    }
 
-    cardEl.addEventListener("mouseleave", () => {
+    function stopPreview() {
       mediaBox.classList.remove("is-hovering", "is-preview-playing", "is-preview-error");
       if (videoEl) {
         videoEl.pause();
       }
-    });
+    }
+
+    cardEl._previewCtrl = { start: startPreview, stop: stopPreview };
+
+    if (isTouchDevice && mobileCardObserver) {
+      mobileCardObserver.observe(cardEl);
+    } else {
+      cardEl.addEventListener("mouseenter", startPreview);
+      cardEl.addEventListener("mouseleave", stopPreview);
+    }
   }
 
   function navigateToUrl(url, openNewTab) {

@@ -112,7 +112,8 @@
               muted
               loop
               playsinline
-              preload="metadata"
+              webkit-playsinline
+              preload="auto"
             ></video>
             <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-panel-meta">
@@ -141,7 +142,8 @@
               muted
               loop
               playsinline
-              preload="metadata"
+              webkit-playsinline
+              preload="auto"
             ></video>
             <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-panel-meta">
@@ -170,7 +172,8 @@
               muted
               loop
               playsinline
-              preload="metadata"
+              webkit-playsinline
+              preload="auto"
             ></video>
             <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-panel-meta">
@@ -194,8 +197,17 @@
             document.querySelectorAll(".hero-reel-video").forEach(function (v) {
               var pid = v.getAttribute("data-poster-id");
               if (pid) v.poster = "https://lh3.googleusercontent.com/d/" + pid + "=" + posterSize;
-              v.preload = isMobile ? "metadata" : "auto";
+              v.muted = true;
+              v.defaultMuted = true;
+              v.playsInline = true;
+              v.setAttribute("muted", "");
+              v.setAttribute("playsinline", "");
+              v.setAttribute("webkit-playsinline", "");
+              v.preload = "auto";
               v.src = isMobile ? v.getAttribute("data-src-mobile") : v.getAttribute("data-src-desktop");
+              v.load();
+              var p = v.play();
+              if (p && typeof p.catch === "function") p.catch(function () {});
             });
           })();
         </script>

@@ -184,7 +184,9 @@
 
   function getHoverPreviewUrl(id, kind) {
     if (kind === "gif") return `https://lh3.googleusercontent.com/d/${id}`;
-    if (LOCAL_PREVIEW_IDS.has(id)) return `assets/previews/${id}.mp4`;
+    if (LOCAL_PREVIEW_IDS.has(id)) {
+      return isMobileClient() ? `assets/previews/mobile/${id}.mp4` : `assets/previews/${id}.mp4`;
+    }
     return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
   }
 
