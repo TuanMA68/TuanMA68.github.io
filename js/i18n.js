@@ -66,7 +66,7 @@
       "about.stat3": "Core Focus",
 
       "contact.heading": "Have a game or motion project in mind? I'd love to learn more. Need VFX or animation that stands out on social and in-game? Let's talk.",
-      "contact.cta": "Chat With Me",
+      "contact.cta": "Email me",
 
       "footer.direct": "Direct Contact",
       "footer.location": "Vietnam<br />Worldwide Remote",
@@ -164,7 +164,7 @@
       "about.stat3": "Chuyên môn chính",
 
       "contact.heading": "Bạn đang có dự án game hoặc motion muốn triển khai? Cần VFX hay hoạt hình nổi bật cho chiến dịch sắp tới? Hãy cùng trao đổi nhé.",
-      "contact.cta": "Trao đổi ngay",
+      "contact.cta": "Gửi Email cho tôi",
 
       "footer.direct": "Liên hệ trực tiếp",
       "footer.location": "Việt Nam<br />Làm việc từ xa toàn cầu",
