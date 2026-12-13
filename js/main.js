@@ -705,19 +705,21 @@
         videoEl.preload = "auto";
         videoEl.src = project.hoverPreviewUrl;
 
-        const markPlaying = () => {
-          if (videoEl.videoWidth && videoEl.videoHeight && videoEl.videoWidth / videoEl.videoHeight < 1.25) {
-            mediaBox.classList.add("is-portrait");
+        const applyVideoRatio = () => {
+          if (videoEl.videoWidth && videoEl.videoHeight) {
+            mediaBox.style.setProperty("--media-ratio", `${videoEl.videoWidth} / ${videoEl.videoHeight}`);
+            if (videoEl.videoWidth / videoEl.videoHeight < 1.25) {
+              mediaBox.classList.add("is-portrait");
+            }
           }
+        };
+        const markPlaying = () => {
+          applyVideoRatio();
           if (mediaBox.classList.contains("is-hovering")) {
             mediaBox.classList.add("is-preview-playing");
           }
         };
-        videoEl.addEventListener("loadedmetadata", () => {
-          if (videoEl.videoWidth && videoEl.videoHeight && videoEl.videoWidth / videoEl.videoHeight < 1.25) {
-            mediaBox.classList.add("is-portrait");
-          }
-        });
+        videoEl.addEventListener("loadedmetadata", applyVideoRatio);
         videoEl.addEventListener("playing", markPlaying);
         videoEl.addEventListener("error", () => {
           mediaBox.classList.remove("is-preview-playing");
@@ -813,8 +815,11 @@
     const mediaBox = link.querySelector(".card-media");
     if (imgEl) {
       const markLoaded = () => {
-        if (mediaBox && imgEl.naturalWidth && imgEl.naturalHeight && imgEl.naturalWidth / imgEl.naturalHeight < 1.25) {
-          mediaBox.classList.add("is-portrait");
+        if (mediaBox && imgEl.naturalWidth && imgEl.naturalHeight) {
+          mediaBox.style.setProperty("--media-ratio", `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`);
+          if (imgEl.naturalWidth / imgEl.naturalHeight < 1.25) {
+            mediaBox.classList.add("is-portrait");
+          }
         }
         imgEl.classList.add("is-loaded");
       };

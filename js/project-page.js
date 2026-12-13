@@ -285,8 +285,17 @@
     `;
 
     const thumb = link.querySelector(".card-thumb");
+    const mediaBox = link.querySelector(".card-media");
     if (thumb) {
-      const markLoaded = () => thumb.classList.add("is-loaded");
+      const markLoaded = () => {
+        if (mediaBox && thumb.naturalWidth && thumb.naturalHeight) {
+          mediaBox.style.setProperty("--media-ratio", `${thumb.naturalWidth} / ${thumb.naturalHeight}`);
+          if (thumb.naturalWidth / thumb.naturalHeight < 1.25) {
+            mediaBox.classList.add("is-portrait");
+          }
+        }
+        thumb.classList.add("is-loaded");
+      };
       if (thumb.complete && thumb.naturalWidth > 0) markLoaded();
       else thumb.addEventListener("load", markLoaded);
 
@@ -422,8 +431,17 @@
         `;
 
         const thumb = tile.querySelector(".card-thumb");
+        const tileMediaBox = tile.querySelector(".card-media");
         if (thumb) {
-          const markLoaded = () => thumb.classList.add("is-loaded");
+          const markLoaded = () => {
+            if (tileMediaBox && thumb.naturalWidth && thumb.naturalHeight) {
+              tileMediaBox.style.setProperty("--media-ratio", `${thumb.naturalWidth} / ${thumb.naturalHeight}`);
+              if (thumb.naturalWidth / thumb.naturalHeight < 1.25) {
+                tileMediaBox.classList.add("is-portrait");
+              }
+            }
+            thumb.classList.add("is-loaded");
+          };
           if (thumb.complete && thumb.naturalWidth > 0) markLoaded();
           else thumb.addEventListener("load", markLoaded);
 

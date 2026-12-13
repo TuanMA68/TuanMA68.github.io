@@ -1407,6 +1407,20 @@ button {
     gap: 44px;
   }
 
+  .card-media.is-portrait,
+  .card-media.is-gif {
+    aspect-ratio: var(--media-ratio, 1 / 1);
+    width: 100%;
+    border-color: var(--border);
+  }
+
+  .card-media.is-portrait img,
+  .card-media.is-portrait .card-hover-video,
+  .card-media.is-gif img,
+  .card-media.is-gif .card-hover-gif {
+    object-fit: cover;
+  }
+
   .capabilities-section,
   .about-section {
     padding-block: 28px;
@@ -1609,8 +1623,14 @@ button {
   .case-media-stage.is-fitted {
     width: 100%;
     max-width: 100%;
-    height: min(72vh, 560px);
-    min-height: 360px;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .case-stage-gif {
+    width: 100%;
+    height: auto;
   }
 
   .case-stage-iframe {
