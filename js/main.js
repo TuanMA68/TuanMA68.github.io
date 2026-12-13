@@ -589,20 +589,33 @@
   const mobileVisibleCards = new Map();
   let activeMobileCards = new Set();
 
+  function preloadAdjacentMobileCards(activeCard) {
+    if (!isTouchDevice || !activeCard || !gridEl) return;
+    const allCards = Array.from(gridEl.querySelectorAll(".project-card"));
+    const idx = allCards.indexOf(activeCard);
+    if (idx === -1) return;
+    [idx + 1, idx + 2, idx - 1].forEach((neighborIdx) => {
+      const card = allCards[neighborIdx];
+      if (card && card._previewCtrl && typeof card._previewCtrl.preload === "function") {
+        card._previewCtrl.preload();
+      }
+    });
+  }
+
   function syncMobileAutoplayCards() {
     if (!isTouchDevice) return;
     const viewportMid = window.innerHeight * 0.5;
     const candidates = [];
 
     mobileVisibleCards.forEach((ratio, cardEl) => {
-      if (ratio < 0.3 || !document.body.contains(cardEl)) return;
+      if (ratio < 0.25 || !document.body.contains(cardEl)) return;
       const rect = cardEl.getBoundingClientRect();
       const cardMid = rect.top + rect.height * 0.5;
       candidates.push({ cardEl, dist: Math.abs(cardMid - viewportMid) });
     });
 
     candidates.sort((a, b) => a.dist - b.dist);
-    // Play the 1 card closest to the center of the phone screen for smooth decoding & fast loading
+    // Play the 1 card closest to the center of the phone screen and preload the next 2 ahead
     const nextActive = new Set(candidates.slice(0, 1).map((c) => c.cardEl));
 
     activeMobileCards.forEach((cardEl) => {
@@ -614,6 +627,7 @@
       if (cardEl._previewCtrl) {
         cardEl._previewCtrl.start();
       }
+      preloadAdjacentMobileCards(cardEl);
     });
     activeMobileCards = nextActive;
   }
@@ -622,7 +636,7 @@
     ? new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
               mobileVisibleCards.set(entry.target, entry.intersectionRatio);
             } else {
               mobileVisibleCards.delete(entry.target);
@@ -630,7 +644,7 @@
           });
           syncMobileAutoplayCards();
         },
-        { threshold: [0, 0.3, 0.6], rootMargin: "-8% 0px -8% 0px" }
+        { threshold: [0, 0.25, 0.55], rootMargin: "-5% 0px -5% 0px" }
       )
     : null;
 
@@ -643,7 +657,7 @@
         scrollSyncTimer = setTimeout(() => {
           scrollSyncTimer = null;
           syncMobileAutoplayCards();
-        }, 120);
+        }, 60);
       },
       { passive: true }
     );
@@ -657,10 +671,7 @@
     let videoEl = null;
     let gifImgEl = null;
 
-    function startPreview() {
-      mediaBox.classList.remove("is-preview-error");
-      mediaBox.classList.add("is-hovering");
-
+    function ensurePreviewMedia() {
       if (project.kind === "gif") {
         if (!gifImgEl) {
           gifImgEl = document.createElement("img");
@@ -677,8 +688,6 @@
           });
           gifImgEl.src = project.gifUrl;
           mediaBox.appendChild(gifImgEl);
-        } else {
-          mediaBox.classList.add("is-preview-playing");
         }
         return;
       }
@@ -715,15 +724,31 @@
           mediaBox.classList.add("is-preview-error");
         });
         mediaBox.appendChild(videoEl);
+        videoEl.load();
+      }
+    }
+
+    function startPreview() {
+      mediaBox.classList.remove("is-preview-error");
+      mediaBox.classList.add("is-hovering");
+
+      ensurePreviewMedia();
+
+      if (project.kind === "gif") {
+        if (gifImgEl && gifImgEl.complete && gifImgEl.naturalWidth > 0) {
+          mediaBox.classList.add("is-preview-playing");
+        }
+        return;
       }
 
-      if (videoEl.readyState >= 3) {
-        videoEl.currentTime = 0;
+      if (videoEl && videoEl.readyState >= 2) {
         mediaBox.classList.add("is-preview-playing");
       }
-      const playPromise = videoEl.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
+      if (videoEl) {
+        const playPromise = videoEl.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
       }
     }
 
@@ -734,7 +759,7 @@
       }
     }
 
-    cardEl._previewCtrl = { start: startPreview, stop: stopPreview };
+    cardEl._previewCtrl = { start: startPreview, stop: stopPreview, preload: ensurePreviewMedia };
 
     if (isTouchDevice && mobileCardObserver) {
       mobileCardObserver.observe(cardEl);
@@ -889,6 +914,18 @@
 
     // Render initial 6 cards (3 rows) immediately without slide animation
     appendNextBatch(INITIAL_COUNT, false);
+
+    // Preload the first 2 work videos on mobile right away so scrolling down starts playing instantly
+    if (isTouchDevice) {
+      setTimeout(() => {
+        const firstCards = gridEl.querySelectorAll(".project-card");
+        for (let i = 0; i < Math.min(2, firstCards.length); i += 1) {
+          if (firstCards[i]._previewCtrl && typeof firstCards[i]._previewCtrl.preload === "function") {
+            firstCards[i]._previewCtrl.preload();
+          }
+        }
+      }, 250);
+    }
   }
 
   // Only load +1 row when cursor is over #work-grid, near its bottom, and scrolling down

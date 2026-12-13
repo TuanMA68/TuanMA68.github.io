@@ -53,13 +53,26 @@
   const mobileVisibleCards = new Map();
   let activeMobileCards = new Set();
 
+  function preloadAdjacentMobileCards(activeCard) {
+    if (!isTouchDevice || !activeCard) return;
+    const allCards = Array.from(document.querySelectorAll(".case-gallery-tile, .project-card"));
+    const idx = allCards.indexOf(activeCard);
+    if (idx === -1) return;
+    [idx + 1, idx + 2, idx - 1].forEach((neighborIdx) => {
+      const card = allCards[neighborIdx];
+      if (card && card._previewCtrl && typeof card._previewCtrl.preload === "function") {
+        card._previewCtrl.preload();
+      }
+    });
+  }
+
   function syncMobileAutoplayCards() {
     if (!isTouchDevice) return;
     const viewportMid = window.innerHeight * 0.5;
     const candidates = [];
 
     mobileVisibleCards.forEach((ratio, cardEl) => {
-      if (ratio < 0.3 || !document.body.contains(cardEl)) return;
+      if (ratio < 0.25 || !document.body.contains(cardEl)) return;
       const rect = cardEl.getBoundingClientRect();
       const cardMid = rect.top + rect.height * 0.5;
       candidates.push({ cardEl, dist: Math.abs(cardMid - viewportMid) });
@@ -77,6 +90,7 @@
       if (cardEl._previewCtrl) {
         cardEl._previewCtrl.start();
       }
+      preloadAdjacentMobileCards(cardEl);
     });
     activeMobileCards = nextActive;
   }
@@ -85,7 +99,7 @@
     ? new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
               mobileVisibleCards.set(entry.target, entry.intersectionRatio);
             } else {
               mobileVisibleCards.delete(entry.target);
@@ -93,7 +107,7 @@
           });
           syncMobileAutoplayCards();
         },
-        { threshold: [0, 0.3, 0.6], rootMargin: "-8% 0px -8% 0px" }
+        { threshold: [0, 0.25, 0.55], rootMargin: "-5% 0px -5% 0px" }
       )
     : null;
 
@@ -106,7 +120,7 @@
         scrollSyncTimer = setTimeout(() => {
           scrollSyncTimer = null;
           syncMobileAutoplayCards();
-        }, 120);
+        }, 60);
       },
       { passive: true }
     );
@@ -119,9 +133,7 @@
     let videoEl = null;
     let gifImgEl = null;
 
-    function startPreview() {
-      mediaBox.classList.remove("is-preview-error");
-      mediaBox.classList.add("is-hovering");
+    function ensurePreviewMedia() {
       if (project.kind === "gif") {
         if (!gifImgEl) {
           gifImgEl = document.createElement("img");
@@ -138,8 +150,6 @@
           });
           gifImgEl.src = project.gifUrl;
           mediaBox.appendChild(gifImgEl);
-        } else {
-          mediaBox.classList.add("is-preview-playing");
         }
         return;
       }
@@ -167,14 +177,30 @@
           mediaBox.classList.add("is-preview-error");
         });
         mediaBox.appendChild(videoEl);
+        videoEl.load();
+      }
+    }
+
+    function startPreview() {
+      mediaBox.classList.remove("is-preview-error");
+      mediaBox.classList.add("is-hovering");
+
+      ensurePreviewMedia();
+
+      if (project.kind === "gif") {
+        if (gifImgEl && gifImgEl.complete && gifImgEl.naturalWidth > 0) {
+          mediaBox.classList.add("is-preview-playing");
+        }
+        return;
       }
 
-      if (videoEl.readyState >= 3) {
-        videoEl.currentTime = 0;
+      if (videoEl && videoEl.readyState >= 2) {
         mediaBox.classList.add("is-preview-playing");
       }
-      const p = videoEl.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
+      if (videoEl) {
+        const p = videoEl.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
     }
 
     function stopPreview() {
@@ -184,7 +210,7 @@
       }
     }
 
-    cardEl._previewCtrl = { start: startPreview, stop: stopPreview };
+    cardEl._previewCtrl = { start: startPreview, stop: stopPreview, preload: ensurePreviewMedia };
 
     if (isTouchDevice && mobileCardObserver) {
       mobileCardObserver.observe(cardEl);
