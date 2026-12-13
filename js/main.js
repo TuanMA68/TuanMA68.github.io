@@ -952,58 +952,66 @@
     { passive: true }
   );
 
-  // Mobile: load +4 more projects when swiping up near the bottom of #work-grid
-  let gridTouchStartY = null;
-  gridEl.addEventListener(
-    "touchstart",
-    (e) => {
-      if (e.touches && e.touches.length === 1) {
-        gridTouchStartY = e.touches[0].clientY;
-      }
-    },
-    { passive: true }
-  );
+  // Mobile: continuously load +4 more projects as user swipes/scrolls down through #work-grid
+  let suppressMobileAutoLoadUntil = 0;
 
-  gridEl.addEventListener(
-    "touchmove",
-    (e) => {
-      if (gridTouchStartY === null || !e.touches || e.touches.length !== 1) return;
-      if (renderedCount >= state.filteredProjects.length) return;
+  function maybeLoadMoreOnMobile() {
+    if (!isTouchDevice) return;
+    if (Date.now() < suppressMobileAutoLoadUntil) return;
+    if (renderedCount >= state.filteredProjects.length) return;
 
-      const swipeUpDistance = gridTouchStartY - e.touches[0].clientY;
-      if (swipeUpDistance < 28) return;
+    const now = Date.now();
+    if (now - lastWheelLoadTs < 420) return;
 
-      const now = Date.now();
-      if (now - lastWheelLoadTs < 550) return;
+    const rect = gridEl.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom <= window.innerHeight + 520 && rect.bottom > 0) {
+      lastWheelLoadTs = now;
+      const prevCount = renderedCount;
+      appendNextBatch(4, true);
 
-      const rect = gridEl.getBoundingClientRect();
-      if (rect.bottom <= window.innerHeight + 240 && rect.bottom >= 120) {
-        lastWheelLoadTs = now;
-        gridTouchStartY = e.touches[0].clientY;
-        const prevCount = renderedCount;
-        appendNextBatch(4, true);
-
-        // Immediately preload the next newly added card so scrolling into it plays right away
-        if (isTouchDevice) {
-          const allCards = gridEl.querySelectorAll(".project-card");
-          for (let i = prevCount; i < Math.min(prevCount + 2, allCards.length); i += 1) {
-            if (allCards[i]._previewCtrl && typeof allCards[i]._previewCtrl.preload === "function") {
-              allCards[i]._previewCtrl.preload();
-            }
-          }
+      // Preload the newly added upcoming cards so scrolling into them plays instantly
+      const allCards = gridEl.querySelectorAll(".project-card");
+      for (let i = prevCount; i < Math.min(prevCount + 2, allCards.length); i += 1) {
+        if (allCards[i]._previewCtrl && typeof allCards[i]._previewCtrl.preload === "function") {
+          allCards[i]._previewCtrl.preload();
         }
       }
-    },
-    { passive: true }
-  );
+    }
+  }
 
-  gridEl.addEventListener(
-    "touchend",
-    () => {
-      gridTouchStartY = null;
-    },
-    { passive: true }
-  );
+  if (isTouchDevice) {
+    window.addEventListener("scroll", maybeLoadMoreOnMobile, { passive: true });
+    gridEl.addEventListener("touchmove", maybeLoadMoreOnMobile, { passive: true });
+  }
+
+  // Tapping anywhere on the bottom dock bar reveals/scrolls smoothly to the lower sections
+  if (lowerDock) {
+    lowerDock.addEventListener("click", (e) => {
+      const anchor = e.target.closest("a[href]");
+      if (anchor) {
+        const href = anchor.getAttribute("href") || "";
+        if (href.startsWith("#")) {
+          e.preventDefault();
+          suppressMobileAutoLoadUntil = Date.now() + 1400;
+          const target = document.querySelector(href);
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+        }
+        return;
+      }
+      // Tapped empty area of the bottom dock -> jump straight to Capabilities
+      suppressMobileAutoLoadUntil = Date.now() + 1400;
+      if (capabilitiesSec) {
+        capabilitiesSec.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  }
+
+  // Also pause mobile auto-load briefly when user taps top/mobile nav links to lower sections
+  document.querySelectorAll('a[href="#capabilities"], a[href="#about"], a[href="#contact"]').forEach((a) => {
+    a.addEventListener("click", () => {
+      suppressMobileAutoLoadUntil = Date.now() + 1400;
+    });
+  });
 
   if (toggleAllBtn) {
     toggleAllBtn.addEventListener("click", () => {

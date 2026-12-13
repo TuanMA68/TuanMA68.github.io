@@ -1042,6 +1042,29 @@ button {
   color: var(--fg);
 }
 
+@media (max-width: 767px) {
+  .lower-dock {
+    padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    background: rgba(24, 24, 27, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    min-height: 68px;
+    gap: 12px;
+  }
+
+  .lower-dock-links {
+    gap: 8px 18px;
+  }
+
+  .lower-dock-link {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--fg);
+    padding: 6px 2px;
+  }
+}
+
 /* ==========================================================================
    Capabilities Section (1/3 tightened vertical rhythm)
    ========================================================================== */
