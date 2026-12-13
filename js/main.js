@@ -952,24 +952,35 @@
     { passive: true }
   );
 
-  // Mobile: continuously load +4 more projects as user swipes/scrolls down through #work-grid
+  // Mobile: continuously load +2 projects smoothly ONLY when scrolling DOWN through #work-grid
+  // (never when swiping down from Capabilities/About/Contact back up to Work)
   let suppressMobileAutoLoadUntil = 0;
+  let lastMobileScrollY = window.scrollY;
 
   function maybeLoadMoreOnMobile() {
-    if (!isTouchDevice) return;
+    const currentScrollY = window.scrollY;
+    const isScrollingDown = currentScrollY > lastMobileScrollY + 4;
+    lastMobileScrollY = currentScrollY;
+
+    if (!isTouchDevice || !isScrollingDown) return;
     if (Date.now() < suppressMobileAutoLoadUntil) return;
     if (renderedCount >= state.filteredProjects.length) return;
 
+    // Do not auto-load if user is already viewing the lower section (Capabilities+)
+    if (capabilitiesSec && capabilitiesSec.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+      return;
+    }
+
     const now = Date.now();
-    if (now - lastWheelLoadTs < 420) return;
+    if (now - lastWheelLoadTs < 520) return;
 
     const rect = gridEl.getBoundingClientRect();
-    if (rect.top < window.innerHeight && rect.bottom <= window.innerHeight + 520 && rect.bottom > 0) {
+    if (rect.top < window.innerHeight && rect.bottom <= window.innerHeight + 480 && rect.bottom > 0) {
       lastWheelLoadTs = now;
       const prevCount = renderedCount;
-      appendNextBatch(4, true);
+      appendNextBatch(2, true);
 
-      // Preload the newly added upcoming cards so scrolling into them plays instantly
+      // Preload the newly added cards so scrolling into them plays immediately
       const allCards = gridEl.querySelectorAll(".project-card");
       for (let i = prevCount; i < Math.min(prevCount + 2, allCards.length); i += 1) {
         if (allCards[i]._previewCtrl && typeof allCards[i]._previewCtrl.preload === "function") {
@@ -981,35 +992,70 @@
 
   if (isTouchDevice) {
     window.addEventListener("scroll", maybeLoadMoreOnMobile, { passive: true });
-    gridEl.addEventListener("touchmove", maybeLoadMoreOnMobile, { passive: true });
   }
 
-  // Tapping anywhere on the bottom dock bar reveals/scrolls smoothly to the lower sections
+  // Mobile bottom dock: swipe UP on the bar to pull the lower sections into view (ignore taps)
   if (lowerDock) {
+    let dockTouchStartY = null;
+    let dockSwipeTriggered = false;
+
+    lowerDock.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches && e.touches.length === 1) {
+          dockTouchStartY = e.touches[0].clientY;
+          dockSwipeTriggered = false;
+        }
+      },
+      { passive: true }
+    );
+
+    lowerDock.addEventListener(
+      "touchmove",
+      (e) => {
+        if (dockTouchStartY === null || dockSwipeTriggered || !e.touches || e.touches.length !== 1) return;
+        const deltaUp = dockTouchStartY - e.touches[0].clientY;
+        if (deltaUp >= 24) {
+          dockSwipeTriggered = true;
+          suppressMobileAutoLoadUntil = Date.now() + 2000;
+          if (capabilitiesSec) {
+            capabilitiesSec.scrollIntoView({ behavior: "smooth" });
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    lowerDock.addEventListener(
+      "touchend",
+      () => {
+        dockTouchStartY = null;
+      },
+      { passive: true }
+    );
+
     lowerDock.addEventListener("click", (e) => {
+      if (isTouchDevice) {
+        // On mobile, disable tap navigation on the bottom dock so only swipe-up triggers it
+        e.preventDefault();
+        return;
+      }
       const anchor = e.target.closest("a[href]");
       if (anchor) {
         const href = anchor.getAttribute("href") || "";
         if (href.startsWith("#")) {
           e.preventDefault();
-          suppressMobileAutoLoadUntil = Date.now() + 1400;
           const target = document.querySelector(href);
           if (target) target.scrollIntoView({ behavior: "smooth" });
         }
-        return;
-      }
-      // Tapped empty area of the bottom dock -> jump straight to Capabilities
-      suppressMobileAutoLoadUntil = Date.now() + 1400;
-      if (capabilitiesSec) {
-        capabilitiesSec.scrollIntoView({ behavior: "smooth" });
       }
     });
   }
 
   // Also pause mobile auto-load briefly when user taps top/mobile nav links to lower sections
-  document.querySelectorAll('a[href="#capabilities"], a[href="#about"], a[href="#contact"]').forEach((a) => {
+  document.querySelectorAll('#desktop-nav a[href^="#"], #mobile-menu a[href^="#"]').forEach((a) => {
     a.addEventListener("click", () => {
-      suppressMobileAutoLoadUntil = Date.now() + 1400;
+      suppressMobileAutoLoadUntil = Date.now() + 1600;
     });
   });
 

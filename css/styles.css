@@ -1044,13 +1044,28 @@ button {
 
 @media (max-width: 767px) {
   .lower-dock {
-    padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
     background: rgba(24, 24, 27, 0.96);
     border-top: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.45);
-    cursor: pointer;
     min-height: 68px;
     gap: 12px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .lower-dock::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.28);
+    pointer-events: none;
   }
 
   .lower-dock-links {
