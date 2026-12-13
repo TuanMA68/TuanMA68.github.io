@@ -796,36 +796,6 @@ button {
   text-decoration-thickness: 1px;
 }
 
-/* Scrollable projects viewport with visible custom dark scrollbar */
-.work-scroll-box {
-  max-height: 76vh;
-  min-height: 480px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 16px;
-  padding-bottom: 24px;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #6b6c72 #1d1e22;
-}
-
-.work-scroll-box::-webkit-scrollbar {
-  width: 6px;
-}
-
-.work-scroll-box::-webkit-scrollbar-track {
-  background: #1d1e22;
-}
-
-.work-scroll-box::-webkit-scrollbar-thumb {
-  background: #6b6c72;
-  border-radius: 9999px;
-}
-
-.work-scroll-box::-webkit-scrollbar-thumb:hover {
-  background: #a4a5ad;
-}
-
 /* Uniform 2-column equal-size grid */
 .work-grid {
   display: flex;

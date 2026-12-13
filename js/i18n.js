@@ -29,8 +29,8 @@
 
       "work.heading": "Selected work",
       "work.all": "All",
-      "work.viewAll": "View all works ({n})",
-      "work.showFewer": "Show fewer works",
+      "work.viewAll": "See all projects ({n})",
+      "work.showFewer": "Show fewer projects",
       "work.gumroadLink": "After Effects Scripts on Gumroad ↗",
       "work.driveLink": "Open Google Drive Archive ↗",
 

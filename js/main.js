@@ -446,9 +446,6 @@
   let batchObserver = null;
   let sentinelEl = null;
 
-  const workScrollBox = document.getElementById("work-scroll-box");
-  const workCountStatus = document.getElementById("work-count-status");
-
   function getVisibleProjects() {
     const scoped = getCategoryScopedProjects();
     return state.activeClient !== "All"
@@ -456,17 +453,18 @@
       : scoped;
   }
 
-  function updateWorkCountStatus() {
-    if (!workCountStatus) return;
+  function updateToggleAllBtn() {
+    if (!toggleAllBtn) return;
     const total = state.filteredProjects.length;
-    if (total === 0) {
-      workCountStatus.textContent = "";
+    if (total <= 12) {
+      toggleAllBtn.hidden = true;
       return;
     }
-    const isVi = window.SiteI18n && window.SiteI18n.getLang() === "vi";
-    workCountStatus.textContent = isVi
-      ? `Đang hiển thị ${renderedCount} / ${total} dự án · Lăn chuột trong khung để xem thêm`
-      : `Showing ${renderedCount} / ${total} works · Scroll inside to load more`;
+    toggleAllBtn.hidden = false;
+    toggleAllBtn.textContent =
+      renderedCount >= total
+        ? t("work.showFewer")
+        : t("work.viewAll", { n: total });
   }
 
   function attachHoverVideoPreview(cardEl, project) {
@@ -552,7 +550,7 @@
 
   function createCardElement(project, index) {
     const link = document.createElement("a");
-    link.className = "project-card reveal is-visible";
+    link.className = "project-card reveal";
     link.href = `project.html?id=${encodeURIComponent(project.id)}`;
     link.setAttribute("aria-label", `Open ${project.client}: ${project.projectName}`);
 
@@ -620,15 +618,15 @@
     return link;
   }
 
-  function appendNextBatch() {
+  function appendNextBatch(batchLimit = BATCH_SIZE) {
     const projects = state.filteredProjects;
     if (renderedCount >= projects.length) {
       if (sentinelEl) sentinelEl.remove();
-      updateWorkCountStatus();
+      updateToggleAllBtn();
       return;
     }
 
-    const end = Math.min(renderedCount + BATCH_SIZE, projects.length);
+    const end = Math.min(renderedCount + batchLimit, projects.length);
     const fragment = document.createDocumentFragment();
 
     for (let i = renderedCount; i < end; i += 2) {
@@ -651,27 +649,13 @@
       gridEl.appendChild(fragment);
     }
 
-    updateWorkCountStatus();
+    observeReveals(gridEl);
+    updateToggleAllBtn();
 
     if (renderedCount >= projects.length && sentinelEl) {
       sentinelEl.remove();
       if (batchObserver) batchObserver.disconnect();
     }
-  }
-
-  if (workScrollBox) {
-    workScrollBox.addEventListener(
-      "scroll",
-      () => {
-        if (renderedCount >= state.filteredProjects.length) return;
-        const remaining =
-          workScrollBox.scrollHeight - workScrollBox.scrollTop - workScrollBox.clientHeight;
-        if (remaining < 380) {
-          appendNextBatch();
-        }
-      },
-      { passive: true }
-    );
   }
 
   function renderWorkGrid() {
@@ -681,33 +665,41 @@
 
     if (batchObserver) batchObserver.disconnect();
     gridEl.innerHTML = "";
-    if (workScrollBox) workScrollBox.scrollTop = 0;
 
-    // Sentinel triggers next 4-card batch as user scrolls inside #work-scroll-box
+    // Sentinel at the bottom of the grid loads 4 more projects when scrolling down
     sentinelEl = document.createElement("div");
     sentinelEl.className = "work-load-sentinel";
     sentinelEl.setAttribute("aria-hidden", "true");
     gridEl.appendChild(sentinelEl);
 
     // Render first 4 cards (top 2 rows) immediately
-    appendNextBatch();
-
-    // If initial 4 cards don't yet fill the scroll box, load one more batch so scrollbar is active
-    if (workScrollBox && renderedCount < projects.length && workScrollBox.scrollHeight <= workScrollBox.clientHeight + 80) {
-      appendNextBatch();
-    }
+    appendNextBatch(BATCH_SIZE);
 
     if (renderedCount < projects.length) {
       batchObserver = new IntersectionObserver(
         (entries) => {
           if (entries.some((e) => e.isIntersecting)) {
-            appendNextBatch();
+            appendNextBatch(BATCH_SIZE);
           }
         },
-        { root: workScrollBox || null, rootMargin: "0px 0px 380px 0px" }
+        { rootMargin: "220px 0px" }
       );
       batchObserver.observe(sentinelEl);
     }
+  }
+
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener("click", () => {
+      if (renderedCount >= state.filteredProjects.length) {
+        // Collapse back to top 4 + progressive scroll
+        renderWorkGrid();
+        const workSec = document.getElementById("work");
+        if (workSec) workSec.scrollIntoView({ behavior: "smooth" });
+      } else {
+        // Immediately load all remaining projects
+        appendNextBatch(state.filteredProjects.length - renderedCount);
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -848,7 +840,7 @@
     if (state.allProjects.length > 0) {
       renderCategoryFilters();
       renderClientFilters();
-      updateWorkCountStatus();
+      updateToggleAllBtn();
     }
   });
 
