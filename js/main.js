@@ -618,32 +618,13 @@
     return link;
   }
 
-  function smoothScrollBySynced(deltaY, durationMs = 620) {
-    if (!deltaY || deltaY <= 2) return;
-    const startY = window.scrollY;
-    const startTime = performance.now();
-    // Matches CSS cubic-bezier(0.22, 1, 0.36, 1) ease-out curve
-    const easeOut = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
-
-    function tick(now) {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / durationMs);
-      window.scrollTo(0, startY + deltaY * easeOut(progress));
-      if (progress < 1) {
-        requestAnimationFrame(tick);
-      }
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function appendNextBatch(batchLimit = LOAD_MORE_STEP, animateSlide = false, keepLowerVisible = false) {
+  function appendNextBatch(batchLimit = LOAD_MORE_STEP, animateSlide = false) {
     const projects = state.filteredProjects;
     if (renderedCount >= projects.length) {
       updateToggleAllBtn();
       return;
     }
 
-    const rectBefore = keepLowerVisible ? gridEl.getBoundingClientRect() : null;
     const end = Math.min(renderedCount + batchLimit, projects.length);
     const drawersToOpen = [];
 
@@ -676,12 +657,8 @@
     renderedCount = end;
 
     if (drawersToOpen.length > 0) {
-      let totalAddedHeight = 0;
-      const rowGap = 56;
-
       drawersToOpen.forEach((drawer) => {
         const targetH = drawer.scrollHeight;
-        totalAddedHeight += targetH + rowGap;
         drawer.style.maxHeight = "0px";
         // eslint-disable-next-line no-unused-expressions
         drawer.offsetHeight;
@@ -696,16 +673,6 @@
         };
         drawer.addEventListener("transitionend", onDone);
       });
-
-      // Keep ~150px of the lower section (See all projects + lower edge) visibly peeking in viewport
-      if (keepLowerVisible && rectBefore) {
-        const desiredBottom = window.innerHeight - 150;
-        const projectedBottom = rectBefore.bottom + totalAddedHeight;
-        const scrollDelta = Math.max(0, projectedBottom - desiredBottom);
-        if (scrollDelta > 0) {
-          requestAnimationFrame(() => smoothScrollBySynced(scrollDelta, 620));
-        }
-      }
     } else {
       observeReveals(gridEl);
     }
@@ -720,10 +687,10 @@
     gridEl.innerHTML = "";
 
     // Render initial 6 cards (3 rows) immediately without slide animation
-    appendNextBatch(INITIAL_COUNT, false, false);
+    appendNextBatch(INITIAL_COUNT, false);
   }
 
-  // Only load +1 row when cursor is over #work-grid, lower edge is visible, and scrolling down
+  // Only load +1 row when cursor is over #work-grid, near its bottom, and scrolling down
   gridEl.addEventListener(
     "wheel",
     (e) => {
@@ -731,13 +698,12 @@
       if (renderedCount >= state.filteredProjects.length) return;
 
       const now = Date.now();
-      if (now - lastWheelLoadTs < 700) return;
+      if (now - lastWheelLoadTs < 650) return;
 
       const rect = gridEl.getBoundingClientRect();
-      // Trigger only when the bottom of #work-grid is already clearly inside the viewport
-      if (rect.bottom <= window.innerHeight - 20 && rect.bottom >= 180) {
+      if (rect.bottom <= window.innerHeight + 60 && rect.bottom >= 180) {
         lastWheelLoadTs = now;
-        appendNextBatch(LOAD_MORE_STEP, true, true);
+        appendNextBatch(LOAD_MORE_STEP, true);
       }
     },
     { passive: true }
@@ -750,7 +716,7 @@
         const workSec = document.getElementById("work");
         if (workSec) workSec.scrollIntoView({ behavior: "smooth" });
       } else {
-        appendNextBatch(state.filteredProjects.length - renderedCount, true, false);
+        appendNextBatch(state.filteredProjects.length - renderedCount, true);
       }
     });
   }
