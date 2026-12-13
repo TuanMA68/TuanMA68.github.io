@@ -446,25 +446,27 @@
   let batchObserver = null;
   let sentinelEl = null;
 
+  const workScrollBox = document.getElementById("work-scroll-box");
+  const workCountStatus = document.getElementById("work-count-status");
+
   function getVisibleProjects() {
     const scoped = getCategoryScopedProjects();
-    const list =
-      state.activeClient !== "All"
-        ? scoped.filter((p) => p.client === state.activeClient)
-        : scoped;
-
-    if (state.showAllInAllTab) {
-      return list;
-    }
-
-    return list.slice(0, 12);
+    return state.activeClient !== "All"
+      ? scoped.filter((p) => p.client === state.activeClient)
+      : scoped;
   }
 
-  function getTotalScopedCount() {
-    const scoped = getCategoryScopedProjects();
-    return state.activeClient !== "All"
-      ? scoped.filter((p) => p.client === state.activeClient).length
-      : scoped.length;
+  function updateWorkCountStatus() {
+    if (!workCountStatus) return;
+    const total = state.filteredProjects.length;
+    if (total === 0) {
+      workCountStatus.textContent = "";
+      return;
+    }
+    const isVi = window.SiteI18n && window.SiteI18n.getLang() === "vi";
+    workCountStatus.textContent = isVi
+      ? `Đang hiển thị ${renderedCount} / ${total} dự án · Lăn chuột trong khung để xem thêm`
+      : `Showing ${renderedCount} / ${total} works · Scroll inside to load more`;
   }
 
   function attachHoverVideoPreview(cardEl, project) {
@@ -550,7 +552,7 @@
 
   function createCardElement(project, index) {
     const link = document.createElement("a");
-    link.className = "project-card reveal";
+    link.className = "project-card reveal is-visible";
     link.href = `project.html?id=${encodeURIComponent(project.id)}`;
     link.setAttribute("aria-label", `Open ${project.client}: ${project.projectName}`);
 
@@ -622,6 +624,7 @@
     const projects = state.filteredProjects;
     if (renderedCount >= projects.length) {
       if (sentinelEl) sentinelEl.remove();
+      updateWorkCountStatus();
       return;
     }
 
@@ -648,7 +651,7 @@
       gridEl.appendChild(fragment);
     }
 
-    observeReveals(gridEl);
+    updateWorkCountStatus();
 
     if (renderedCount >= projects.length && sentinelEl) {
       sentinelEl.remove();
@@ -656,16 +659,31 @@
     }
   }
 
+  if (workScrollBox) {
+    workScrollBox.addEventListener(
+      "scroll",
+      () => {
+        if (renderedCount >= state.filteredProjects.length) return;
+        const remaining =
+          workScrollBox.scrollHeight - workScrollBox.scrollTop - workScrollBox.clientHeight;
+        if (remaining < 380) {
+          appendNextBatch();
+        }
+      },
+      { passive: true }
+    );
+  }
+
   function renderWorkGrid() {
     const projects = getVisibleProjects();
-    const totalCount = getTotalScopedCount();
     state.filteredProjects = projects;
     renderedCount = 0;
 
     if (batchObserver) batchObserver.disconnect();
     gridEl.innerHTML = "";
+    if (workScrollBox) workScrollBox.scrollTop = 0;
 
-    // Sentinel triggers next 4-card batch as user scrolls top-to-bottom
+    // Sentinel triggers next 4-card batch as user scrolls inside #work-scroll-box
     sentinelEl = document.createElement("div");
     sentinelEl.className = "work-load-sentinel";
     sentinelEl.setAttribute("aria-hidden", "true");
@@ -674,6 +692,11 @@
     // Render first 4 cards (top 2 rows) immediately
     appendNextBatch();
 
+    // If initial 4 cards don't yet fill the scroll box, load one more batch so scrollbar is active
+    if (workScrollBox && renderedCount < projects.length && workScrollBox.scrollHeight <= workScrollBox.clientHeight + 80) {
+      appendNextBatch();
+    }
+
     if (renderedCount < projects.length) {
       batchObserver = new IntersectionObserver(
         (entries) => {
@@ -681,25 +704,11 @@
             appendNextBatch();
           }
         },
-        { rootMargin: "360px 0px" }
+        { root: workScrollBox || null, rootMargin: "0px 0px 380px 0px" }
       );
       batchObserver.observe(sentinelEl);
     }
-
-    if (totalCount > 12) {
-      toggleAllBtn.hidden = false;
-      toggleAllBtn.textContent = state.showAllInAllTab
-        ? t("work.showFewer")
-        : t("work.viewAll", { n: totalCount });
-    } else {
-      toggleAllBtn.hidden = true;
-    }
   }
-
-  toggleAllBtn.addEventListener("click", () => {
-    state.showAllInAllTab = !state.showAllInAllTab;
-    renderWorkGrid();
-  });
 
   /* ------------------------------------------------------------------------
      7. Full-Screen Cinema Lightbox (fallback)
@@ -839,12 +848,7 @@
     if (state.allProjects.length > 0) {
       renderCategoryFilters();
       renderClientFilters();
-      const totalCount = getTotalScopedCount();
-      if (toggleAllBtn && !toggleAllBtn.hidden) {
-        toggleAllBtn.textContent = state.showAllInAllTab
-          ? t("work.showFewer")
-          : t("work.viewAll", { n: totalCount });
-      }
+      updateWorkCountStatus();
     }
   });
 
