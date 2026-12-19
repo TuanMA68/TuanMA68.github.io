@@ -273,6 +273,8 @@
 
     const id = file.id;
     const thumbSize = isMobileClient() ? "w640" : "w1600";
+    const modifiedTime = file.modifiedTime || file.createdTime || "";
+    const modifiedMs = modifiedTime ? Date.parse(modifiedTime) || 0 : 0;
     return {
       id,
       categoryRaw,
@@ -286,6 +288,8 @@
       isReel,
       kind,
       fileName: file.name,
+      modifiedTime,
+      modifiedMs,
       featured: Boolean(file.featured),
       previewUrl: `https://drive.google.com/file/d/${id}/preview`,
       viewUrl: `https://drive.google.com/file/d/${id}/view`,
@@ -300,7 +304,7 @@
 
   async function fetchLiveFromDrive(folderId, apiKey, currentPath = []) {
     const query = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
-    const fields = encodeURIComponent("files(id,name,mimeType)");
+    const fields = encodeURIComponent("files(id,name,mimeType,modifiedTime)");
     const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=${fields}&pageSize=100&key=${encodeURIComponent(apiKey)}`;
 
     const res = await fetch(url);

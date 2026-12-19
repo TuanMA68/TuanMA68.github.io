@@ -1296,25 +1296,50 @@
 
   // Randomize projects while spreading clients evenly so no single folder clumps together
   function shuffleProjectsBalanced(projects) {
-    const byClient = new Map();
-    projects.forEach((p) => {
-      const key = `${p.category}::${p.client}`;
-      if (!byClient.has(key)) byClient.set(key, []);
-      byClient.get(key).push(p);
+    if (!Array.isArray(projects) || projects.length <= 1) return projects ? projects.slice() : [];
+
+    // Rank projects from newest to oldest using Drive modifiedTime (with timestamp + rank blend)
+    const byRecency = projects.slice().sort((a, b) => (b.modifiedMs || 0) - (a.modifiedMs || 0));
+    const total = byRecency.length;
+    const validTimes = byRecency.map((p) => p.modifiedMs || 0).filter((ms) => ms > 0);
+    const maxMs = validTimes.length > 0 ? Math.max(...validTimes) : 0;
+    const minMs = validTimes.length > 0 ? Math.min(...validTimes) : 0;
+    const spanMs = maxMs - minMs;
+
+    // Efraimidis-Spirakis weighted random order: newer Drive uploads get much higher probability near top
+    const weighted = byRecency.map((project, rankIdx) => {
+      const rankScore = total > 1 ? 1 - rankIdx / (total - 1) : 1;
+      const timeScore =
+        spanMs > 0 && project.modifiedMs > 0
+          ? (project.modifiedMs - minMs) / spanMs
+          : rankScore;
+      const recency = 0.55 * timeScore + 0.45 * rankScore;
+      const weight = Math.pow(0.12 + 0.88 * recency, 3.2);
+      const u = Math.max(1e-9, Math.random());
+      const key = Math.pow(u, 1 / weight);
+      return { project, key };
     });
 
-    const buckets = shuffleArray(Array.from(byClient.values())).map((group) => shuffleArray(group));
+    weighted.sort((a, b) => b.key - a.key);
+    const pool = weighted.map((entry) => entry.project);
+
+    // Light spacing pass: avoid placing two videos from the exact same client directly back-to-back
     const result = [];
-    let added = true;
-    while (added) {
-      added = false;
-      for (const bucket of buckets) {
-        if (bucket.length > 0) {
-          result.push(bucket.pop());
-          added = true;
+    while (pool.length > 0) {
+      const prevClient = result.length > 0 ? result[result.length - 1].client : null;
+      let pickIdx = 0;
+      if (prevClient) {
+        const searchLimit = Math.min(pool.length, 5);
+        for (let i = 0; i < searchLimit; i += 1) {
+          if (pool[i].client !== prevClient) {
+            pickIdx = i;
+            break;
+          }
         }
       }
+      result.push(pool.splice(pickIdx, 1)[0]);
     }
+
     return result;
   }
 
