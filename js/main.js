@@ -704,6 +704,7 @@
       }
 
       if (!videoEl) {
+        const isLocalPreview = project.hoverPreviewUrl && project.hoverPreviewUrl.startsWith("assets/");
         videoEl = document.createElement("video");
         videoEl.className = "card-hover-video";
         videoEl.muted = true;
@@ -713,8 +714,8 @@
         videoEl.setAttribute("muted", "");
         videoEl.setAttribute("playsinline", "");
         videoEl.setAttribute("webkit-playsinline", "");
-        videoEl.preload = "auto";
-        videoEl.src = project.hoverPreviewUrl;
+        videoEl.preload = isLocalPreview ? "auto" : "metadata";
+        videoEl.src = isLocalPreview ? project.hoverPreviewUrl : `${project.hoverPreviewUrl}#t=0,5`;
 
         const applyVideoRatio = () => {
           if (videoEl.videoWidth && videoEl.videoHeight) {
@@ -732,12 +733,21 @@
         };
         videoEl.addEventListener("loadedmetadata", applyVideoRatio);
         videoEl.addEventListener("playing", markPlaying);
+        videoEl.addEventListener("timeupdate", () => {
+          if (videoEl.currentTime >= 5) {
+            videoEl.currentTime = 0;
+            if (mediaBox.classList.contains("is-hovering")) {
+              const p = videoEl.play();
+              if (p && typeof p.catch === "function") p.catch(() => {});
+            }
+          }
+        });
         videoEl.addEventListener("error", () => {
           mediaBox.classList.remove("is-preview-playing");
           mediaBox.classList.add("is-preview-error");
         });
         mediaBox.appendChild(videoEl);
-        videoEl.load();
+        if (isLocalPreview) videoEl.load();
       }
     }
 

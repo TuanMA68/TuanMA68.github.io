@@ -79,7 +79,11 @@
     "1x0FWuEvUDgrZZj7Q9TgK4pM41IIqj6bM",
     "1yor1rgdug9vTnxp1uFb52cBJ5rvX5whg",
     "1zD972kAz9OQ9bbFZ9Qoy0t-jRcMDPpYm",
-    "1zVLV3Ayo1f0Ya-HKBavZoOsUIDg-nBNU"
+    "1zVLV3Ayo1f0Ya-HKBavZoOsUIDg-nBNU",
+    "1A97h5kdYLsbQ7wvPeEpNHJZ1y0euZTzq",
+    "1CkCsYRO98IMMAFvnzUbHCD7A27zfbBEJ",
+    "1G3u75NV0XNe7VvIlZ0s8MlBaawcemmSN",
+    "1umd4QLN0kAyj_9rfkkhrc0Juvx5YLwZi"
   ]);
 
   function isPlayableMedia(file) {
